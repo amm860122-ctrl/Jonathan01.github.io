@@ -1,0 +1,1468 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>工程日誌 V3.0</title>
+
+    <style>
+
+        /* ========================
+           1. 網頁基本設定
+        ======================== */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f2f5f8;
+            color: #263746;
+            font-family: "Microsoft JhengHei", Arial, sans-serif;
+        }
+
+        header {
+            background: #293e50;
+            color: white;
+            text-align: center;
+            padding: 24px;
+        }
+
+        header h1 {
+            margin: 0 0 10px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 12px;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        /* ========================
+           2. 年度及月份分類
+        ======================== */
+
+        .filter-box {
+            background: white;
+            border: 1px solid #d5dfea;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 15px;
+        }
+
+        .filter-box h3 {
+            text-align: center;
+            margin: 0 0 15px;
+            font-size: 17px;
+        }
+
+        .year-buttons,
+        .month-buttons {
+            display: grid;
+            gap: 10px;
+        }
+
+        .year-buttons {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .month-buttons {
+            grid-template-columns: repeat(6, 1fr);
+        }
+
+        .filter-button {
+            background: white;
+            color: #293e50;
+            border: 1px solid #c5d3e0;
+            border-radius: 8px;
+            padding: 13px 5px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .filter-button:first-child {
+            grid-column: 1 / -1;
+        }
+
+        .filter-button:hover {
+            background: #e6edf4;
+        }
+
+        .filter-button.active {
+            background: #293e50;
+            color: white;
+        }
+
+        /* ========================
+           3. 搜尋及列印功能
+        ======================== */
+
+        .toolbar {
+            display: flex;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .toolbar input {
+            flex: 1;
+            min-width: 0;
+            padding: 12px;
+            border: 1px solid #c5d3e0;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .print-button {
+            background: #293e50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 20px;
+            cursor: pointer;
+        }
+
+        /* ========================
+           4. 工程照片紀錄表標題
+        ======================== */
+
+        .report-header {
+            margin: 25px 0 15px;
+        }
+
+        .report-header h2 {
+            text-align: center;
+            font-size: 24px;
+        }
+
+        .project-info {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 16px;
+        }
+
+        .date-heading {
+            background: #293e50;
+            color: white;
+            padding: 12px 16px;
+            margin-top: 24px;
+            border-radius: 6px 6px 0 0;
+        }
+
+        /* ========================
+           5. 左照片、右文字排版
+        ======================== */
+
+        .photo-record {
+            display: grid;
+            grid-template-columns: 70% 30%;
+            background: white;
+            border: 1px solid #888;
+            border-top: none;
+        }
+
+        .photo-area {
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f7f8fa;
+        }
+
+        /* 照片固定高度，不裁切 */
+
+        .photo-area img {
+            display: block;
+            width: 100%;
+            height: 380px;
+            object-fit: contain;
+            object-position: center;
+            cursor: zoom-in;
+        }
+
+        /* 右側文字說明 */
+
+        .photo-info {
+            border-left: 1px solid #888;
+            color: #222;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .info-line {
+            padding: 10px 12px;
+            border-bottom: 1px solid #aaa;
+            overflow-wrap: anywhere;
+        }
+
+        .info-description {
+            padding: 12px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .photo-number {
+            color: #687887;
+            font-size: 13px;
+            padding: 12px;
+        }
+
+        .no-photo {
+            min-height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #999;
+        }
+
+        .empty-message {
+            text-align: center;
+            background: white;
+            padding: 50px 15px;
+            border-radius: 8px;
+            color: #888;
+        }
+
+        /* ========================
+           6. 照片點擊放大
+        ======================== */
+
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lightbox img {
+            max-width: 95vw;
+            max-height: 90vh;
+            object-fit: contain;
+        }
+
+        .close-lightbox {
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 40px;
+            cursor: pointer;
+        }
+
+        /* ========================
+           7. 手機版設定
+        ======================== */
+
+        @media (max-width: 700px) {
+
+            main {
+                padding: 10px;
+            }
+
+            .month-buttons {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .year-buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .photo-record {
+                grid-template-columns: 1fr;
+            }
+
+            .photo-info {
+                border-left: none;
+                border-top: 1px solid #888;
+            }
+
+            .photo-area img {
+                height: 280px;
+            }
+        }
+
+        /* ========================
+           8. A4 列印設定
+        ======================== */
+
+        @page {
+            size: A4 portrait;
+            margin: 12mm;
+        }
+
+        @media print {
+
+            header,
+            .filter-box,
+            .toolbar,
+            .lightbox {
+                display: none !important;
+            }
+
+            body {
+                background: white;
+                color: black;
+            }
+
+            main {
+                max-width: none;
+                padding: 0;
+            }
+
+            .photo-record {
+                grid-template-columns: 70% 30%;
+                break-inside: avoid;
+                page-break-inside: avoid;
+                border: 1px solid black;
+            }
+
+            .photo-area {
+                padding: 3mm;
+                background: white;
+            }
+
+            .photo-area img {
+                height: 95mm;
+            }
+
+            .photo-info {
+                border-left: 1px solid black;
+                border-top: none;
+                font-size: 11pt;
+            }
+
+            .date-heading {
+                background: white;
+                color: black;
+                border: 1px solid black;
+                break-after: avoid;
+            }
+
+            .info-line {
+                padding: 4px;
+            }
+
+            .info-description {
+                padding: 4px;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- 網頁上方標題 -->
+
+    <header>
+        <h1>工程日誌</h1>
+
+        <nav>
+            <a href="../index.html">首頁</a>
+            <a href="施工日誌/log_old.html">工程日誌</a>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- 年度快速分類 -->
+
+        <section class="filter-box">
+
+            <h3>年度快速分類</h3>
+
+            <div class="year-buttons"
+                 id="yearButtons">
+            </div>
+
+        </section>
+
+        <!-- 月份快速分類 -->
+
+        <section class="filter-box">
+
+            <h3>月份快速分類</h3>
+
+            <div class="month-buttons"
+                 id="monthButtons">
+            </div>
+
+        </section>
+
+        <!-- 搜尋及列印 -->
+
+        <div class="toolbar">
+
+            <input type="search"
+                   id="searchInput"
+                   placeholder="搜尋日期、施工項目、位置、說明">
+
+            <button class="print-button"
+                    onclick="window.print()">
+                列印 / PDF
+            </button>
+
+        </div>
+
+        <!-- 工程照片紀錄表 -->
+
+        <div class="report-header">
+
+            <h2>施工照片紀錄表</h2>
+
+            <div class="project-info">
+
+                <span>
+                    工程名稱：台北信友堂新建工程
+                </span>
+
+                <span id="recordCount"></span>
+
+            </div>
+
+        </div>
+
+        <!-- 自動產生施工紀錄 -->
+
+        <div id="logList"></div>
+
+    </main>
+
+    <!-- 照片放大視窗 -->
+
+    <div class="lightbox" id="lightbox">
+
+        <button class="close-lightbox"
+                aria-label="關閉照片"
+                onclick="closePhoto()">
+            &times;
+        </button>
+
+        <img id="largePhoto" alt="放大施工照片">
+
+    </div>
+
+
+    <script>
+
+        /* ========================
+           9. 工程日誌資料庫
+           未來新增資料只需要修改這裡
+        ======================== */
+
+        const logs = [
+            {
+                date: "115/12/18",
+                item: "B2鋼筋樑查驗",
+                location: "地下三樓",
+                note: "今日進行大樑查驗",
+                photos: [
+                    "../images/11512/1218/1218-01.jpg",
+                    "../images/11512/1218/1218-02.jpg",
+                    "../images/11512/1218/1218-03.jpg",
+                    "../images/11512/1218/1218-04.jpg",                           
+
+                ]
+            },
+        {
+                date: "115/12/17",
+                item: "B2鋼筋樑施作",
+                location: "地下三樓",
+                note: "綁紮鋼筋，預留保護層",
+                photos: [
+                    "../images/11512/1217/1217-01.jpg",
+                    "../images/11512/1217/1217-02.jpg"
+                ]
+            },
+
+        {
+                date: "115/12/16",
+                item: "鋼筋拉伸彎試驗B2樓板",
+                location: "實驗室",
+                note: "每一層樓版施作前皆須查驗",
+                photos: [
+                    "../images/11512/1216/1216-01.jpg",
+                    "../images/11512/1216/1216-02.jpg"
+                ]
+            },
+
+            {
+                date: "115/12/13",
+                item: "吊車進場吊掛鋼筋",
+                location: "一樓",
+                note: "確認吊車伸縮壁確實展開，期間正確使用安全蛇片。",
+                photos: [
+                    "../images/11512/1213/1213-01.jpg",
+                    "../images/11512/1213/1213-02.jpg"
+                ]
+            },
+
+            {
+                date: "115/12/10",
+                item: "模板安裝",
+                location: "地下三樓",
+                note: "",
+                photos: [
+                    "../images/11512/1210/1210-01.jpg",
+                    "../images/11512/1210/1210-02.jpg"
+                ]
+            },
+
+            {
+                date: "115/12/07",
+                item: "模板安裝",
+                location: "地下三樓",
+                note: "",
+                photos: [
+                    "../images/11512/1207/1207-01.jpg",
+                    "../images/11512/1207/1207-02.jpg"
+                ]
+            },
+
+            {
+                date: "115/12/04",
+                item: "模板安裝",
+                location: "地下三樓",
+                note: "",
+                photos: [
+                    "../images/11512/1204/1204-01.jpg",
+                    "../images/11512/1204/1204-02.jpg"
+                ]
+            },
+
+            {
+                date: "115/12/03",
+                item: "混凝土澆置",
+                location: "B3半牆混凝土取樣",
+                note: "28天後需要去實驗室查驗",
+                photos: [
+                    "../images/11512/1203/1203-01.jpg",
+                    "../images/11512/1203/1203-02.jpg"
+                ]
+            },
+
+            {
+                date: "115/12/02",
+                item: "模板安裝",
+                location: "地下三樓",
+                note: "",
+                photos: [
+                    "../images/11512/1202/1202-01.jpg",
+                    "../images/11512/1202/1202-02.jpg"
+                ]
+            },
+
+            {
+                date: "115/12/01",
+                item: "模板安裝",
+                location: "地下三樓",
+                note: "",
+                photos: [
+                    "../images/11512/1201/1201-01.jpg",
+                    "../images/11512/1201/1201-02.jpg"
+                ]
+            },
+
+            {
+                date: "115/11/30",
+                item: "模板安裝",
+                location: "地下三樓",
+                note: "",
+                photos: [
+                    "../images/11511/1130/1130-01.jpg",
+                    "../images/11511/1130/1130-02.jpg"
+                ]
+            },
+
+            {
+                date: "115/11/27",
+                item: "模板安裝",
+                location: "地下三樓",
+                note: "",
+                photos: [
+                    "../images/11511/1127/1127-01.jpg",
+                    "../images/11511/1127/1127-02.jpg"
+                ]
+            },
+
+            {
+                date: "115/11/26",
+                item: "模板安裝",
+                location: "地下三樓",
+                note: "",
+                photos: [
+                    "../images/11511/1126/1126-01.jpg",
+                    "../images/11511/1126/1126-02.jpg"
+                ]
+            },
+
+            {
+                date: "115/11/25",
+                item: "模板安裝",
+                location: "地下三樓",
+                note: "",
+                photos: [
+                    "../images/11511/1125/1125-01.jpg",
+                    "../images/11511/1125/1125-02.jpg"
+                ]
+            },
+
+            {
+                date: "115/11/24",
+                item: "模板安裝。",
+                location: "地下三樓",
+                note: "",
+                photos: [
+                    "../images/11511/1124/1124-01.jpg",
+                    "../images/11511/1124/1124-02.jpg"
+                ]
+            },
+
+            {
+                date: "115/11/23",
+                item: "模板安裝。",
+                location: "地下三樓",
+                note: "",
+                photos: [
+                    "../images/11511/1123/1123-01.jpg",
+                    "../images/11511/1123/1123-02.jpg"
+                ]
+            },
+
+            {
+                date: "115/11/21",
+                item: "模板安裝。",
+                location: "地下三樓",
+                note: "",
+                photos: [
+                    "../images/11511/1121/1121-01.jpg",
+                    "../images/11511/1121/1121-02.jpg"
+                ]
+            },
+
+            {
+                date: "115/11/20",
+                item: "補強處植筋，柱牆續接安裝。",
+                location: "",
+                note: "28天之後實驗室取樣：11/24(二)",
+                photos: [
+                    "../images/11511/1120/1120-01.jpg",
+                    "../images/11511/1120/1120-02.jpg"
+                ]
+            },
+
+            {
+                date: "115/10/27",
+                item: "混凝土灌漿",
+                location: "",
+                note: "28天之後實驗室取樣：11/24(二)",
+                photos: [
+                    "../images/1027/1027-2.jpg",
+                    "../images/1027/1027-3.jpg"
+                ]
+            },
+
+            {
+                date: "115/10/17",
+                item: "水箱版底層鋼筋綁紮",
+                location: "水箱版底層",
+                note: "",
+                photos: [
+                    "../images/1017/1017-1.jpg",
+                    "../images/1017/1017-2.jpg"
+                ]
+            },
+
+            {
+                date: "115/10/16",
+                item: "10號續接器，銲接施工",
+                location: "汽車昇降機區",
+                note: "",
+                photos: [
+                    "../images/1016/1016-1.jpg",
+                    "../images/1016/1016-2.jpg"
+                ]
+            },
+
+            {
+                date: "115/10/14",
+                item: "鋼筋進場、續接器安裝",
+                location: "地下三樓",
+                note: "",
+                photos: [
+                    "../images/1014/1014-01.jpg",
+                    "../images/1014/1014-02.jpg",
+                    "../images/1014/1014-03.jpg"
+                ]
+            },
+
+            {
+                date: "115/10/13",
+                item: "水箱蓋模板",
+                location: "筏基層",
+                note: "",
+                photos: [
+                    "../images/1013/1013-01.jpg",
+                    "../images/1013/1013-02.jpg"
+                ]
+            },
+
+            {
+                date: "115/10/07",
+                item: "混泥土灌漿",
+                location: "",
+                note: "抓4次\n28天之後實驗室取樣：11/4(二)",
+                photos: []
+            },
+
+            {
+                date: "115/08/22",
+                item: "模板安裝",
+                location: "",
+                note: "完成 40%\n需補強支撐",
+                photos: []
+            },
+
+            {
+                date: "115/08/21",
+                item: "鋼筋綁紮",
+                location: "",
+                note: "完成 70%\n等待檢查",
+                photos: []
+            }
+
+        ];
+
+
+        /* ========================
+           10. 年度及月份設定
+        ======================== */
+
+        let selectedYear = 0;
+        let selectedMonth = 0;
+
+        function getYear(log) {
+            return Number(log.date.split("/")[0]);
+        }
+
+        function getMonth(log) {
+            return Number(log.date.split("/")[1]);
+        }
+
+        function escapeHTML(value) {
+            return String(value ?? "").replace(
+                /[&<>"']/g,
+                char => ({
+                    "&": "&amp;",
+                    "<": "&lt;",
+                    ">": "&gt;",
+                    '"': "&quot;",
+                    "'": "&#39;"
+                })[char]
+            );
+        }
+
+
+        /* ========================
+           11. 年度分類按鈕
+        ======================== */
+
+        function renderYears() {
+
+            const container =
+                document.getElementById("yearButtons");
+
+            const currentYear =
+                new Date().getFullYear() - 1911;
+
+            const years = [...new Set([
+                0,
+                115,
+                116,
+                117,
+                118,
+                currentYear,
+                currentYear + 1,
+                ...logs.map(getYear)
+            ])].sort((a, b) => a - b);
+
+            container.innerHTML = "";
+
+            years.forEach(year => {
+
+                const count = logs.filter(log =>
+                    year === 0 || getYear(log) === year
+                ).length;
+
+                const button =
+                    document.createElement("button");
+
+                button.className = "filter-button";
+
+                if (selectedYear === year) {
+                    button.classList.add("active");
+                }
+
+                button.textContent = year === 0
+                    ? `全部年度（${count}筆）`
+                    : `${year}年（${count}筆）`;
+
+                button.onclick = function () {
+
+                    selectedYear = year;
+                    selectedMonth = 0;
+
+                    renderYears();
+                    renderMonths();
+                    renderLogs();
+                };
+
+                container.appendChild(button);
+            });
+        }
+
+
+        /* ========================
+           12. 月份分類按鈕
+        ======================== */
+
+        function renderMonths() {
+
+            const container =
+                document.getElementById("monthButtons");
+
+            container.innerHTML = "";
+
+            for (let month = 0; month <= 12; month++) {
+
+                const count = logs.filter(log => {
+
+                    const matchYear =
+                        selectedYear === 0 ||
+                        getYear(log) === selectedYear;
+
+                    const matchMonth =
+                        month === 0 ||
+                        getMonth(log) === month;
+
+                    return matchYear && matchMonth;
+
+                }).length;
+
+                const button =
+                    document.createElement("button");
+
+                button.className = "filter-button";
+
+                if (selectedMonth === month) {
+                    button.classList.add("active");
+                }
+
+                button.textContent = month === 0
+                    ? `全部月份（${count}筆）`
+                    : `${month}月（${count}筆）`;
+
+                button.onclick = function () {
+
+                    selectedMonth = month;
+
+                    renderMonths();
+                    renderLogs();
+                };
+
+                container.appendChild(button);
+            }
+        }
+
+
+        /* ========================
+           13. 自動產生照片紀錄表
+        ======================== */
+
+        function renderLogs() {
+
+            const container =
+                document.getElementById("logList");
+
+            const keyword =
+                document.getElementById("searchInput")
+                .value.trim().toLowerCase();
+
+            const filtered = logs.filter(log => {
+
+                const matchYear =
+                    selectedYear === 0 ||
+                    getYear(log) === selectedYear;
+
+                const matchMonth =
+                    selectedMonth === 0 ||
+                    getMonth(log) === selectedMonth;
+
+                const content = [
+                    log.date,
+                    log.item,
+                    log.location,
+                    log.note
+                ].join(" ").toLowerCase();
+
+                return matchYear &&
+                       matchMonth &&
+                       content.includes(keyword);
+
+            }).sort((a, b) =>
+                b.date.localeCompare(a.date, undefined, {
+                    numeric: true
+                })
+            );
+
+            const photoCount = filtered.reduce(
+                (sum, log) => sum + log.photos.length, 0
+            );
+
+            document.getElementById("recordCount")
+                .textContent =
+                `共 ${filtered.length} 筆日誌／${photoCount} 張照片`;
+
+            container.innerHTML = "";
+
+            if (filtered.length === 0) {
+
+                container.innerHTML = `
+                    <div class="empty-message">
+                        本年月尚無符合的施工紀錄
+                    </div>
+                `;
+
+                return;
+            }
+
+            filtered.forEach(log => {
+
+                const group =
+                    document.createElement("section");
+
+                group.innerHTML = `
+                    <div class="date-heading">
+                        ${escapeHTML(log.date)}
+                        ｜${escapeHTML(log.item)}
+                    </div>
+                `;
+
+                const photos = log.photos.length
+                    ? log.photos
+                    : [null];
+
+                photos.forEach((photo, index) => {
+
+                    const record =
+                        document.createElement("div");
+
+                    record.className = "photo-record";
+
+                    // 如有個別照片說明，優先使用
+                    const description =
+                        log.photoNotes?.[index] ??
+                        log.note ??
+                        "";
+
+                    record.innerHTML = `
+
+                        <div class="photo-area">
+
+                            ${photo
+                                ? `<img
+                                    src="${escapeHTML(photo)}"
+                                    alt="施工照片${index + 1}"
+                                    loading="lazy">`
+                                : `<div class="no-photo">
+                                    本筆未附施工照片
+                                   </div>`
+                            }
+
+                        </div>
+
+                        <div class="photo-info">
+
+                            <div class="info-line">
+                                <strong>項目：</strong>
+                                ${escapeHTML(log.item)}
+                            </div>
+
+                            <div class="info-line">
+                                <strong>日期：</strong>
+                                ${escapeHTML(log.date)}
+                            </div>
+
+                            <div class="info-line">
+                                <strong>位置：</strong>
+                                ${escapeHTML(log.location || "未填寫")}
+                            </div>
+
+                            <div class="info-description"><strong>說明：</strong>${escapeHTML(description || "未填寫")}</div>
+
+                            <div class="photo-number">
+                                ${photo
+                                    ? `照片 ${index + 1} / ${log.photos.length}`
+                                    : ""
+                                }
+                            </div>
+
+                        </div>
+                    `;
+
+                    const img = record.querySelector("img");
+
+                    if (img) {
+                        img.addEventListener("click", () => {
+                            openPhoto(photo);
+                        });
+                    }
+
+                    group.appendChild(record);
+
+                });
+
+                container.appendChild(group);
+
+            });
+        }
+
+
+        /* ========================
+           14. 照片放大功能
+        ======================== */
+
+        function openPhoto(src) {
+
+            document.getElementById("largePhoto").src = src;
+
+            document.getElementById("lightbox")
+                .style.display = "flex";
+        }
+
+        function closePhoto() {
+
+            document.getElementById("lightbox")
+                .style.display = "none";
+        }
+
+        document.getElementById("lightbox")
+            .addEventListener("click", function (event) {
+
+                if (event.target === this) {
+                    closePhoto();
+                }
+            });
+
+        document.addEventListener("keydown", function (event) {
+
+            if (event.key === "Escape") {
+                closePhoto();
+            }
+        });
+
+
+        /* ========================
+           15. 搜尋及網頁啟動
+        ======================== */
+
+        document.getElementById("searchInput")
+            .addEventListener("input", renderLogs);
+
+        renderYears();
+        renderMonths();
+        renderLogs();
+
+    </script>
+
+<script src="../快速新增/journal-db.js"></script>
+
+<style>
+
+/* 上方統一顯示工程日誌資訊 */
+
+.log-summary {
+    background: white;
+    border: 1px solid #b8c5cf;
+    padding: 15px 20px;
+    line-height: 1.8;
+    font-size: 15px;
+}
+
+.log-summary div {
+    padding: 3px 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* 照片使用完整寬度 */
+
+.photo-record {
+    display: block !important;
+}
+
+.photo-area {
+    width: 100% !important;
+    padding: 12px;
+    text-align: center;
+}
+
+.photo-area img {
+    width: 100% !important;
+    object-fit: contain;
+}
+
+/* 照片編號及個別說明 */
+
+.photo-caption-new {
+    text-align: center;
+    padding: 8px 12px;
+    background: white;
+    color: #68798a;
+    font-size: 13px;
+    white-space: pre-wrap;
+}
+
+/* A4 列印設定 */
+
+@media print {
+
+    .photo-record {
+        display: block !important;
+        break-inside: avoid;
+    }
+
+    .log-summary {
+        break-inside: avoid;
+        break-after: avoid;
+        font-size: 11pt;
+        padding: 3mm;
+    }
+
+    .photo-area img {
+        height: 95mm !important;
+        object-fit: contain;
+    }
+
+}
+
+</style>
+
+<script>
+
+const previousJournalRender = renderLogs;
+
+renderLogs = function() {
+
+    previousJournalRender();
+
+    const keyword =
+        document.getElementById("searchInput")
+            .value.trim().toLowerCase();
+
+    const filtered = logs.filter(log =>
+
+        (!selectedYear ||
+            getYear(log) === selectedYear) &&
+
+        (!selectedMonth ||
+            getMonth(log) === selectedMonth) &&
+
+        [
+            log.date,
+            log.item,
+            log.location,
+            log.note
+        ].join(" ").toLowerCase().includes(keyword)
+
+    ).sort((a, b) =>
+        b.date.localeCompare(a.date, undefined, {
+            numeric: true
+        })
+    );
+
+    document.querySelectorAll(
+        "#logList > section"
+    ).forEach((section, index) => {
+
+        const log = filtered[index];
+
+        if (!log) return;
+
+        const heading =
+            section.querySelector(".date-heading");
+
+        if (!heading) return;
+
+        // 新增上方的日誌資訊
+
+        const summary = document.createElement("div");
+
+        summary.className = "log-summary";
+
+        summary.innerHTML = `
+
+            <div>
+                <strong>項目：</strong>${escapeHTML(log.item)}
+            </div>
+
+            <div>
+                <strong>日期：</strong>${escapeHTML(log.date)}
+            </div>
+
+            <div>
+                <strong>位置：</strong>${escapeHTML(log.location || "未填寫")}
+            </div>
+
+            <div>
+                <strong>說明：</strong>${escapeHTML(log.note || "未填寫")}
+            </div>
+
+        `;
+
+        heading.after(summary);
+
+
+        // 移除每張照片右邊重複的文字
+
+        section.querySelectorAll(
+            ".photo-record"
+        ).forEach((record, photoIndex) => {
+
+            const oldInfo =
+                record.querySelector(".photo-info");
+
+            if (oldInfo) {
+                oldInfo.remove();
+            }
+
+            // 保留照片編號與個別照片說明
+
+            if (log.photos.length > 0) {
+
+                const caption =
+                    document.createElement("div");
+
+                caption.className = "photo-caption-new";
+
+                caption.textContent =
+                    "照片 " +
+                    (photoIndex + 1) +
+                    " / " +
+                    log.photos.length;
+
+                const photoNote =
+                    log.photoNotes?.[photoIndex];
+
+                if (photoNote && photoNote !== log.note) {
+
+                    caption.textContent +=
+                        "\n" + photoNote;
+
+                }
+
+                record.appendChild(caption);
+
+            }
+
+        });
+
+    });
+
+};
+
+
+// 搜尋時也使用新版排版
+
+document.getElementById("searchInput")
+    .addEventListener("input", renderLogs);
+
+
+// 立即更新畫面
+
+renderLogs();
+
+</script>
+
+<style>
+
+/* 日誌標題 */
+
+.date-heading {
+    font-family: "Microsoft JhengHei", sans-serif;
+    font-size: 17px !important;
+    font-weight: 600;
+    padding: 12px 18px !important;
+    letter-spacing: 0.5px;
+}
+
+/* 上方資訊區 */
+
+.log-summary {
+
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 6px 24px;
+
+    padding: 14px 20px !important;
+
+    background: #f8fafc;
+
+    font-family: "Microsoft JhengHei", sans-serif;
+
+    font-size: 15px !important;
+
+    line-height: 1.6 !important;
+
+    white-space: normal !important;
+
+}
+
+/* 消除原本過大的文字間距 */
+
+.log-summary > div {
+
+    padding: 2px 0 !important;
+
+    margin: 0 !important;
+
+    white-space: normal !important;
+
+    overflow-wrap: anywhere;
+
+}
+
+/* 欄位名稱加粗 */
+
+.log-summary strong {
+
+    color: #15314f;
+
+    font-weight: 700;
+
+}
+
+/* 說明欄位橫跨整列 */
+
+.log-summary > div:last-child {
+
+    grid-column: 1 / -1;
+
+    border-top: 1px solid #d7e0e9;
+
+    padding-top: 8px !important;
+
+    margin-top: 4px !important;
+
+}
+
+/* 照片比例 */
+
+.photo-area {
+
+    padding: 10px !important;
+
+    background: #f3f5f7;
+
+}
+
+.photo-area img {
+
+    display: block;
+
+    width: 100% !important;
+
+    height: clamp(240px, 48vw, 520px) !important;
+
+    object-fit: contain !important;
+
+    margin: 0 auto;
+
+}
+
+/* 照片編號 */
+
+.photo-caption-new {
+
+    padding: 6px !important;
+
+    font-size: 12px;
+
+    color: #64748b;
+
+}
+
+/* 手機版 */
+
+@media screen and (max-width: 600px) {
+
+    .log-summary {
+
+        grid-template-columns: 1fr;
+
+        gap: 4px;
+
+        padding: 12px !important;
+
+    }
+
+}
+
+/* A4 PDF 列印比例 */
+
+@media print {
+
+    .date-heading {
+        font-size: 13pt !important;
+        padding: 2mm 3mm !important;
+    }
+
+    .log-summary {
+
+        grid-template-columns: 1fr 1fr;
+
+        font-size: 11pt !important;
+
+        padding: 3mm !important;
+
+        gap: 1mm 4mm;
+
+        background: white;
+
+    }
+
+    .photo-area img {
+
+        height: 95mm !important;
+
+        object-fit: contain !important;
+
+    }
+
+}
+
+</style>
+
+</body>
+
+</html>
