@@ -1,0 +1,2637 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>監造管理平台 V4.0</title>
+
+<style>
+
+/* =====================================
+   01 基本設定
+===================================== */
+
+:root {
+    --sidebar: 230px;
+    --navy: #1d3044;
+    --blue: #2869ca;
+    --background: #edf2f6;
+    --border: #e1e7ed;
+    --text: #203247;
+    --muted: #718096;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Microsoft JhengHei", sans-serif;
+    background: var(--background);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+h1, h2, h3, p {
+    margin: 0;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+button:hover {
+    filter: brightness(0.94);
+}
+
+
+/* =====================================
+   02 左側導覽選單
+===================================== */
+
+.sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: var(--sidebar);
+    background: linear-gradient(
+        160deg,
+        #263d54,
+        #172637
+    );
+    color: white;
+    padding: 22px 12px;
+    overflow-y: auto;
+    z-index: 100;
+}
+
+.brand {
+    padding: 0 12px 22px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #ffffff25;
+}
+
+.brand h2 {
+    font-size: 21px;
+    letter-spacing: 1px;
+}
+
+.brand small {
+    font-size: 10px;
+    color: #c2cfdf;
+}
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.sidebar nav a {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 11px 14px;
+    border-radius: 7px;
+    font-size: 15px;
+    transition: 0.2s;
+}
+
+.sidebar nav a:hover {
+    background: #ffffff18;
+}
+
+.sidebar nav a.active {
+    background: #2e6ed1;
+}
+
+.nav-icon {
+    width: 24px;
+    text-align: center;
+    font-size: 18px;
+}
+
+.sidebar-footer {
+    margin-top: 40px;
+    padding: 20px 12px;
+    border-top: 1px solid #ffffff25;
+    color: #b9cadb;
+    font-size: 13px;
+}
+
+
+/* =====================================
+   03 主要工作區
+===================================== */
+
+.workspace {
+    margin-left: var(--sidebar);
+    min-height: 100vh;
+}
+
+.topbar {
+    min-height: 68px;
+    padding: 12px 24px;
+    background: white;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.topbar h1 {
+    font-size: 21px;
+}
+
+.topbar p {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+#current-date {
+    color: #32775e;
+    font-size: 14px;
+    font-weight: bold;
+    background: #eff7f2;
+    padding: 8px 14px;
+    border-radius: 7px;
+}
+
+.dashboard {
+    padding: 18px;
+    max-width: 1800px;
+    margin: auto;
+    display: grid;
+    gap: 14px;
+}
+
+
+/* =====================================
+   04 共用卡片
+===================================== */
+
+.card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 2px 7px #25364a08;
+    min-width: 0;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 13px;
+}
+
+.card-header h2 {
+    font-size: 17px;
+}
+
+.more {
+    font-size: 12px;
+    color: #2869aa;
+    white-space: nowrap;
+}
+
+.more:hover {
+    text-decoration: underline;
+}
+
+.small-text {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+
+/* =====================================
+   05 工程基本資訊
+===================================== */
+
+.project-card {
+    display: grid;
+    grid-template-columns: 240px 1fr 215px;
+    gap: 20px;
+    align-items: stretch;
+}
+
+.project-image {
+    width: 100%;
+    height: 100%;
+    min-height: 175px;
+    max-height: 220px;
+    object-fit: cover;
+    border-radius: 7px;
+    background: #e7eef6;
+}
+
+.project-title {
+    font-size: 25px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.project-status {
+    background: #e3f4e9;
+    color: #177147;
+    padding: 3px 10px;
+    font-size: 12px;
+    border-radius: 5px;
+}
+
+.verse {
+    color: #718096;
+    font-size: 13px;
+    margin: 7px 0 15px;
+}
+
+.project-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px 18px;
+}
+
+.project-info p {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.project-info strong {
+    color: #526578;
+}
+
+.project-date {
+    padding: 16px;
+    background: #edf4f7;
+    border-radius: 7px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+}
+
+#completion-date {
+    font-weight: bold;
+}
+
+#countdown-days {
+    color: #c53030;
+    font-weight: bold;
+}
+
+.scripture {
+    border-top: 1px solid #d5e0e8;
+    padding-top: 12px;
+    color: #526578;
+    font-size: 13px;
+}
+
+
+/* =====================================
+   06 工程數據卡片
+===================================== */
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: 1.5fr repeat(4, 1fr);
+    gap: 12px;
+}
+
+.summary-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 0;
+}
+
+.summary-icon {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    color: white;
+}
+
+.green {
+    background: #239b69;
+}
+
+.red {
+    background: #df5057;
+}
+
+.blue {
+    background: #347fd6;
+}
+
+.orange {
+    background: #e89138;
+}
+
+.purple {
+    background: #8057c7;
+}
+
+.summary-content {
+    min-width: 0;
+    flex: 1;
+}
+
+.summary-label {
+    font-size: 13px;
+    color: #536779;
+}
+
+.summary-value {
+    font-size: 27px;
+    font-weight: bold;
+    line-height: 1.4;
+}
+
+.summary-date {
+    font-size: 19px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.summary-note {
+    color: #718096;
+    font-size: 11px;
+}
+
+#actual-progress {
+    font-size: 19px;
+    font-weight: bold;
+}
+
+#project-progress {
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+#progress-difference {
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+#progress-source {
+    font-size: 11px;
+    color: #718096;
+    margin-top: 5px;
+}
+
+
+/* =====================================
+   07 進度條
+===================================== */
+
+.progress-track {
+    width: 100%;
+    height: 9px;
+    border-radius: 6px;
+    background: #e3eaf0;
+    overflow: hidden;
+    margin: 8px 0;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #239b69;
+    border-radius: 6px;
+    transition: width 0.3s;
+}
+
+.chart-row {
+    display: grid;
+    grid-template-columns: 80px 1fr 65px;
+    align-items: center;
+    gap: 10px;
+    margin: 16px 0;
+}
+
+.chart-row strong {
+    font-size: 12px;
+    text-align: right;
+}
+
+.chart-scale {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 65px 0 90px;
+    font-size: 11px;
+    color: #718096;
+}
+
+#planned-bar {
+    background: #397ed6;
+}
+
+#actual-bar {
+    background: #239b69;
+}
+
+
+/* =====================================
+   08 中間管理區
+===================================== */
+
+.middle-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 0.8fr;
+    gap: 14px;
+    align-items: start;
+}
+
+.site-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.site-table th {
+    width: 90px;
+    background: #f5f7fa;
+    color: #526578;
+    text-align: left;
+    padding: 10px 8px;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.site-table td {
+    padding: 10px 8px;
+    border-bottom: 1px solid #edf0f4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#site-source {
+    margin-top: 10px;
+    font-size: 11px;
+    color: #718096;
+}
+
+
+/* =====================================
+   09 工作提醒
+===================================== */
+
+.notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.notice:last-child {
+    border-bottom: none;
+}
+
+.notice-dot {
+    width: 9px;
+    height: 9px;
+    flex-shrink: 0;
+    margin-top: 7px;
+    border-radius: 50%;
+}
+
+.notice strong {
+    font-size: 13px;
+}
+
+.notice p {
+    color: #718096;
+    font-size: 12px;
+}
+
+
+/* =====================================
+   10 下方資訊區
+===================================== */
+
+.lower-grid {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr 0.95fr;
+    gap: 14px;
+    align-items: start;
+}
+
+.photo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.photo-card {
+    border: none;
+    background: transparent;
+    padding: 0;
+    text-align: left;
+    color: #203247;
+    min-width: 0;
+}
+
+.photo-card img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 6px;
+    display: block;
+}
+
+.photo-card strong {
+    display: block;
+    font-size: 12px;
+    margin-top: 5px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.photo-card small {
+    font-size: 11px;
+    color: #718096;
+}
+
+.empty-photo {
+    color: #718096;
+    text-align: center;
+    font-size: 13px;
+    padding: 20px 0;
+}
+
+.data-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid #edf0f4;
+}
+
+
+/* =====================================
+   11 快速操作
+===================================== */
+
+.quick-buttons {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+}
+
+.quick-buttons button {
+    border: none;
+    border-radius: 7px;
+    padding: 14px 8px;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.extra-tools {
+    font-size: 13px;
+    color: #718096;
+}
+
+.extra-tools summary {
+    cursor: pointer;
+}
+
+.extra-tools form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.extra-tools input,
+.extra-tools button {
+    padding: 7px;
+    border: 1px solid #d5dce5;
+    border-radius: 5px;
+    max-width: 100%;
+}
+
+.photo-upload {
+    margin-top: 15px;
+}
+
+.gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.gallery img {
+    max-width: 130px;
+    max-height: 100px;
+    object-fit: contain;
+}
+
+
+/* =====================================
+   12 照片放大
+===================================== */
+
+#dashboard-photo-preview {
+    border: none;
+    border-radius: 12px;
+    padding: 12px;
+    max-width: 92vw;
+    max-height: 94vh;
+}
+
+#dashboard-photo-preview::backdrop {
+    background: rgba(0, 0, 0, 0.8);
+}
+
+#dashboard-photo-preview img {
+    display: block;
+    max-width: 85vw;
+    max-height: 78vh;
+    object-fit: contain;
+    margin: auto;
+}
+
+#dashboard-photo-preview button {
+    display: block;
+    margin: 10px 0 0 auto;
+    padding: 8px 20px;
+    background: #2869ca;
+    color: white;
+    border: none;
+    border-radius: 5px;
+}
+
+
+/* =====================================
+   13 響應式版面
+===================================== */
+
+@media (max-width: 1250px) {
+
+    :root {
+        --sidebar: 195px;
+    }
+
+    .project-card {
+        grid-template-columns: 190px 1fr;
+    }
+
+    .project-date {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .scripture {
+        border: none;
+        padding: 0;
+    }
+
+    .summary-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .middle-grid,
+    .lower-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .middle-grid > :last-child,
+    .lower-grid > :last-child {
+        grid-column: 1 / -1;
+    }
+
+}
+
+@media (max-width: 850px) {
+
+    .sidebar {
+        position: static;
+        width: 100%;
+        padding: 12px;
+    }
+
+    .brand {
+        border: none;
+        padding: 0 0 10px;
+        margin: 0;
+    }
+
+    .sidebar nav {
+        flex-direction: row;
+        overflow-x: auto;
+    }
+
+    .sidebar nav a {
+        white-space: nowrap;
+        padding: 8px 10px;
+    }
+
+    .sidebar-footer,
+    .nav-icon {
+        display: none;
+    }
+
+    .workspace {
+        margin-left: 0;
+    }
+
+    .topbar {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .dashboard {
+        padding: 10px;
+    }
+
+    .project-card {
+        grid-template-columns: 1fr;
+    }
+
+    .project-image {
+        height: 220px;
+    }
+
+    .summary-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .middle-grid,
+    .lower-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .middle-grid > :last-child,
+    .lower-grid > :last-child {
+        grid-column: auto;
+    }
+
+    .quick-buttons {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 450px) {
+
+    .project-info {
+        grid-template-columns: 1fr;
+    }
+
+    .summary-icon {
+        width: 28px;
+        height: 28px;
+        font-size: 15px;
+    }
+
+    .summary-value {
+        font-size: 21px;
+    }
+
+    .summary-date {
+        font-size: 15px;
+    }
+
+    #actual-progress {
+        font-size: 16px;
+    }
+
+    .photo-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- =====================================
+     左側選單
+====================================== -->
+
+<aside class="sidebar">
+
+    <div class="brand">
+
+        <h2>▥ 監造管理平台</h2>
+
+        <small>
+            Construction Supervision Platform
+        </small>
+
+    </div>
+
+    <nav>
+
+        <a href="index.html" class="active">
+            <span class="nav-icon">⌂</span>
+            首頁／專案總覽
+        </a>
+
+        <a href="施工日誌/log_old.html">
+            <span class="nav-icon">▤</span>
+            工程日誌
+        </a>
+
+        <a href="監造報表/DSU.html">
+            <span class="nav-icon">▧</span>
+            監造報表
+        </a>
+
+        <a href="#latest-photos">
+            <span class="nav-icon">▣</span>
+            工地照片
+        </a>
+
+        <a href="#defect-summary">
+            <span class="nav-icon">⚠</span>
+            缺失追蹤
+        </a>
+
+        <a href="pending.html">
+            <span class="nav-icon">▰</span>
+            待審文件
+        </a>
+
+        <a href="gantt.html">
+            <span class="nav-icon">▥</span>
+            工程進度
+        </a>
+
+        <a href="施工抽查/inspection.html">
+            <span class="nav-icon">✓</span>
+            施工抽查
+        </a>
+
+        <a href="查驗記錄/meet2.html">
+            <span class="nav-icon">◇</span>
+            材料管理
+        </a>
+
+        <a href="估驗計價/valuation.html">
+            <span class="nav-icon">$</span>
+            估驗計價
+        </a>
+
+        <a href="meet.html">
+            <span class="nav-icon">▦</span>
+            會議記錄
+        </a>
+
+        <a href="每月報表/MSR.html">
+            <span class="nav-icon">▤</span>
+            每月報表
+        </a>
+
+    </nav>
+
+    <div class="sidebar-footer">
+        信友堂新建工程
+        <br>
+        工程品質・進度管理
+    </div>
+
+</aside>
+
+
+<!-- =====================================
+     右側工作區
+====================================== -->
+
+<div class="workspace">
+
+    <div class="topbar">
+
+        <div>
+
+            <h1>專案總覽</h1>
+
+            <p>信友堂新建工程｜監造工作台</p>
+
+        </div>
+
+        <div id="current-date">
+            今天日期：載入中...
+        </div>
+
+    </div>
+
+
+<main class="dashboard">
+
+
+<!-- =====================================
+     工程基本資訊
+====================================== -->
+
+<section class="card project-card">
+
+    <img
+        src="aaba.png"
+        class="project-image"
+        alt="信友堂新建工程透視圖"
+    >
+
+    <div>
+
+        <h2 class="project-title">
+
+            信友堂新建工程
+
+            <span class="project-status">
+                施工中
+            </span>
+
+        </h2>
+
+        <p class="verse">
+            因為耶和華本為善，他的慈愛永遠長存。
+            — 詩篇 118:1
+        </p>
+
+        <div class="project-info">
+
+            <p><strong>工程編號：</strong>001</p>
+
+            <p>
+                <strong>營造廠：</strong>
+                新雄營造股份有限公司
+            </p>
+
+            <p><strong>業主：</strong>信友堂</p>
+
+            <p>
+                <strong>基地位置：</strong>
+                大安區羅斯福路 韓偉館
+            </p>
+
+            <p>
+                <strong>設計：</strong>
+                程景玄建築師事務所
+            </p>
+
+            <p>
+                <strong>開工日期：</strong>
+                2024/03/01
+            </p>
+
+            <p>
+                <strong>監造：</strong>
+                程景玄建築師事務所
+            </p>
+
+            <p>
+                <strong>建照字號：</strong>
+                112建字第0040號
+            </p>
+
+        </div>
+
+    </div>
+
+    <div class="project-date">
+
+        <p id="completion-date">
+            竣工日期：2028/8/16
+        </p>
+
+        <p id="countdown-days">
+            計算中...
+        </p>
+
+        <p class="scripture">
+
+            凡你手所做的，
+            都要盡力去做。
+
+            <br>
+
+            — 傳道書 9:10
+
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================
+     工程數據卡片
+====================================== -->
+
+<section class="summary-grid">
+
+    <!-- 工程進度 -->
+
+    <div class="card summary-card">
+
+        <div class="summary-icon green">↗</div>
+
+        <div class="summary-content">
+
+            <p id="actual-progress">
+                工程實際進度：--%
+            </p>
+
+            <div class="progress-track">
+                <div class="progress-fill"
+                     id="metric-bar"></div>
+            </div>
+
+            <p id="project-progress">
+                工程預定進度：--%
+            </p>
+
+            <p id="progress-difference"></p>
+
+            <p id="progress-source">
+                等待監造報表
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- 待改善缺失 -->
+
+    <a href="#defect-summary"
+       class="card summary-card">
+
+        <div class="summary-icon red">⚠</div>
+
+        <div class="summary-content">
+
+            <p class="summary-label">待改善缺失</p>
+
+            <p class="summary-value">0 件</p>
+
+            <p class="summary-note">
+                手動統計
+            </p>
+
+        </div>
+
+    </a>
+
+
+    <!-- 待審文件 -->
+
+    <a href="pending.html"
+       class="card summary-card">
+
+        <div class="summary-icon blue">▤</div>
+
+        <div class="summary-content">
+
+            <p class="summary-label">待審文件</p>
+
+            <p class="summary-value">3 件</p>
+
+            <p class="summary-note">
+                手動統計
+            </p>
+
+        </div>
+
+    </a>
+
+
+    <!-- 待查驗 -->
+
+    <a href="施工抽查/inspection.html"
+       class="card summary-card">
+
+        <div class="summary-icon orange">✓</div>
+
+        <div class="summary-content">
+
+            <p class="summary-label">待查驗</p>
+
+            <p class="summary-value">0 件</p>
+
+            <p class="summary-note">
+                手動統計
+            </p>
+
+        </div>
+
+    </a>
+
+
+    <!-- 工務會議 -->
+
+    <a href="meet.html"
+       class="card summary-card">
+
+        <div class="summary-icon purple">▦</div>
+
+        <div class="summary-content">
+
+            <p class="summary-label">
+                下次工務會議
+            </p>
+
+            <p class="summary-date">
+                115/12/24
+            </p>
+
+            <p class="summary-note">
+                手動設定
+            </p>
+
+        </div>
+
+    </a>
+
+</section>
+
+
+<!-- =====================================
+     中間資訊區
+====================================== -->
+
+<section class="middle-grid">
+
+
+    <!-- 工程進度圖 -->
+
+    <div class="card">
+
+        <div class="card-header">
+
+            <h2>📊 工程進度</h2>
+
+            <a href="gantt.html" class="more">
+                查看甘特圖 →
+            </a>
+
+        </div>
+
+        <div class="chart-row">
+
+            <span>預定進度</span>
+
+            <div class="progress-track">
+
+                <div class="progress-fill"
+                     id="planned-bar"></div>
+
+            </div>
+
+            <strong id="planned-value">--%</strong>
+
+        </div>
+
+        <div class="chart-row">
+
+            <span>實際進度</span>
+
+            <div class="progress-track">
+
+                <div class="progress-fill"
+                     id="actual-bar"></div>
+
+            </div>
+
+            <strong id="actual-value">--%</strong>
+
+        </div>
+
+        <div class="chart-scale">
+
+            <span>0%</span>
+            <span>50%</span>
+            <span>100%</span>
+
+        </div>
+
+        <p class="small-text"
+           style="margin-top:20px;">
+
+            資料來源：監造報表
+
+        </p>
+
+    </div>
+
+
+    <!-- 今日工地狀況 -->
+
+    <div class="card" id="site-status">
+
+        <div class="card-header">
+
+            <h2 id="site-status-title">
+                今日工地狀況
+            </h2>
+
+            <a href="施工日誌/log_old.html"
+               class="more">
+                查看日誌 →
+            </a>
+
+        </div>
+
+        <table class="site-table">
+
+            <tr>
+                <th>施工日期</th>
+                <td id="site-date">--</td>
+            </tr>
+
+            <tr>
+                <th>工地人員</th>
+                <td id="site-workers">--</td>
+            </tr>
+
+            <tr>
+                <th>施工項目</th>
+                <td id="site-item">--</td>
+            </tr>
+
+            <tr>
+                <th>施工位置</th>
+                <td id="site-location">--</td>
+            </tr>
+
+            <tr>
+                <th>施工說明</th>
+                <td id="site-note">--</td>
+            </tr>
+
+            <tr>
+                <th>施工照片</th>
+                <td id="site-photos">--</td>
+            </tr>
+
+        </table>
+
+        <p id="site-source">
+            等待工程日誌連動
+        </p>
+
+    </div>
+
+
+    <!-- 工作提醒 -->
+
+    <div class="card">
+
+        <div class="card-header">
+            <h2>🔔 工作提醒</h2>
+        </div>
+
+        <div class="notice">
+
+            <span class="notice-dot blue"></span>
+
+            <div>
+
+                <strong>工程進度更新</strong>
+
+                <p id="notice-progress">
+                    等待監造報表
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="notice">
+
+            <span class="notice-dot green"></span>
+
+            <div>
+
+                <strong>工程日誌更新</strong>
+
+                <p id="notice-journal">
+                    等待读取工程日誌
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="notice">
+
+            <span class="notice-dot orange"></span>
+
+            <div>
+
+                <strong>待審文件</strong>
+
+                <p>
+
+                    <a href="pending.html">
+                        前往待審文件核對 →
+                    </a>
+
+                </p>
+
+            </div>
+
+        </div>
+
+        <div class="notice">
+
+            <span class="notice-dot purple"></span>
+
+            <div>
+
+                <strong>下次工務會議</strong>
+
+                <p>115/12/24（手動設定）</p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================
+     下方資訊區
+====================================== -->
+
+<section class="lower-grid">
+
+
+    <!-- 最新工地照片 -->
+
+    <div class="card" id="latest-photos">
+
+        <div class="card-header">
+
+            <h2>📷 最新工地照片</h2>
+
+            <a href="施工日誌/log_old.html"
+               class="more">
+                查看全部 →
+            </a>
+
+        </div>
+
+        <div id="dashboard-photos"
+             class="photo-grid">
+
+        </div>
+
+        <p id="dashboard-photo-empty"
+           class="empty-photo">
+
+            等待读取工地照片...
+
+        </p>
+
+    </div>
+
+
+    <!-- 缺失追蹤 -->
+
+    <div class="card" id="defect-summary">
+
+        <div class="card-header">
+            <h2>⚠ 缺失改善追蹤</h2>
+        </div>
+
+        <div class="data-row">
+
+            <span>待改善缺失</span>
+
+            <strong>0 件</strong>
+
+        </div>
+
+        <p class="small-text"
+           style="margin-top:12px;">
+
+            目前沿用原首頁手動統計。
+            缺失明細尚未連動。
+
+        </p>
+
+    </div>
+
+
+    <!-- 報表文件 -->
+
+    <div class="card">
+
+        <div class="card-header">
+            <h2>📁 報表與文件</h2>
+        </div>
+
+        <a class="data-row"
+           href="監造報表/DSU.html">
+
+            <span>監造報表</span>
+            <span class="more">開啟 →</span>
+
+        </a>
+
+        <a class="data-row"
+           href="每月報表/MSR.html">
+
+            <span>每月報表</span>
+            <span class="more">開啟 →</span>
+
+        </a>
+
+        <a class="data-row"
+           href="pending.html">
+
+            <span>待審文件</span>
+            <span class="more">開啟 →</span>
+
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- =====================================
+     快速操作
+====================================== -->
+
+<section class="card quick-actions">
+
+    <div class="card-header">
+        <h2>快速操作</h2>
+    </div>
+
+    <div class="quick-buttons">
+
+        <button class="green"
+            onclick="location.href='施工日誌/log_old.html'">
+            新增工程日誌
+        </button>
+
+        <button class="blue"
+            onclick="location.href='監造報表/DSU.html'">
+            上傳監造報表
+        </button>
+
+        <button class="red"
+            onclick="location.href='defects.html'">
+            新增缺失
+        </button>
+
+        <button class="orange"
+            onclick="location.href='施工抽查/inspection.html'">
+            查驗申請
+        </button>
+
+        <button class="purple"
+            onclick="location.href='meet.html'">
+            新增會議
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- 保留原本的手動工具 -->
+
+<details class="card extra-tools">
+
+    <summary>原有手動輸入及照片上傳工具</summary>
+
+    <form action="/submit" method="post">
+
+        <label>
+            施工項目：
+            <input type="text" name="item">
+        </label>
+
+        <label>
+            人數：
+            <input type="number" name="people">
+        </label>
+
+        <button type="submit">送出</button>
+
+    </form>
+
+    <div class="photo-upload">
+
+        <h3>手動上傳照片</h3>
+
+        <input type="file"
+               id="upload"
+               accept="image/*"
+               multiple>
+
+        <div id="gallery" class="gallery"></div>
+
+    </div>
+
+</details>
+
+</main>
+
+</div>
+
+
+<!-- =====================================
+     照片放大預覽
+====================================== -->
+
+<dialog id="dashboard-photo-preview">
+
+    <img id="dashboard-preview-image"
+         alt="工地照片預覽">
+
+    <button onclick="this.closest('dialog').close()">
+        關閉照片
+    </button>
+
+</dialog>
+
+
+<!-- =====================================
+     保留既有 JavaScript
+====================================== -->
+
+<script src="script.js"></script>
+
+<script src="快速新增/journal-db.js"></script>
+
+
+<script>
+
+/* =====================================
+   01 共用日期函數
+===================================== */
+
+function localISO() {
+
+    const now = new Date();
+
+    return now.getFullYear() + "-" +
+        String(now.getMonth() + 1).padStart(2, "0") + "-" +
+        String(now.getDate()).padStart(2, "0");
+
+}
+
+function dateKey(date) {
+
+    const parts = String(date || "").split(/[\\/-]/);
+
+    if (parts.length !== 3) return "";
+
+    let [y, m, d] = parts.map(Number);
+
+    if (!y || !m || !d) return "";
+
+    if (y < 1911) y += 1911;
+
+    return y + "-" +
+        String(m).padStart(2, "0") + "-" +
+        String(d).padStart(2, "0");
+
+}
+
+function setText(id, value) {
+
+    const element = document.getElementById(id);
+
+    if (element) {
+
+        element.textContent = value;
+
+    }
+
+}
+
+
+/* =====================================
+   02 自動日期與竣工倒數
+===================================== */
+
+function updateCalendar() {
+
+    const now = new Date();
+
+    const y = now.getFullYear();
+
+    const m = now.getMonth() + 1;
+
+    const d = now.getDate();
+
+    setText(
+        "current-date",
+        "今天日期：" +
+        (y - 1911) + "/" +
+        String(m).padStart(2, "0") + "/" +
+        String(d).padStart(2, "0")
+    );
+
+    const end = Date.UTC(2028, 7, 16);
+
+    const today = Date.UTC(y, m - 1, d);
+
+    const remaining = Math.round(
+        (end - today) / 86400000
+    );
+
+    setText(
+        "countdown-days",
+        remaining >= 0
+            ? "距離竣工日期：還剩 " + remaining + " 天"
+            : "超過預定竣工日期：" + Math.abs(remaining) + " 天"
+    );
+
+}
+
+
+/* =====================================
+   03 監造報表進度自動連動
+===================================== */
+
+function getProgress(value) {
+
+    const text = String(value ?? "")
+        .replace(/[%％]/g, "")
+        .trim();
+
+    if (text === "") return NaN;
+
+    return Number(text);
+
+}
+
+function renderProgressBars(p, a) {
+
+    document.getElementById("metric-bar")
+        .style.width = (a ?? 0) + "%";
+
+    document.getElementById("planned-bar")
+        .style.width = (p ?? 0) + "%";
+
+    document.getElementById("actual-bar")
+        .style.width = (a ?? 0) + "%";
+
+    setText(
+        "planned-value",
+        p === null ? "--%" : p.toFixed(3) + "%"
+    );
+
+    setText(
+        "actual-value",
+        a === null ? "--%" : a.toFixed(3) + "%"
+    );
+
+}
+
+function resetProgress(message) {
+
+    setText("actual-progress", "工程實際進度：--%");
+
+    setText("project-progress", "工程預定進度：--%");
+
+    setText("progress-difference", "");
+
+    setText("progress-source", message);
+
+    setText("notice-progress", message);
+
+    renderProgressBars(null, null);
+
+}
+
+function updateProjectProgress() {
+
+    try {
+
+        const reports = JSON.parse(
+
+            localStorage.getItem(
+                "shin-yu-dsu-reports-v1"
+            ) || "[]"
+
+        );
+
+        const validReports = reports.filter(r => {
+
+            const p = getProgress(
+                r.fields?.plannedProgress
+            );
+
+            const a = getProgress(
+                r.fields?.actualProgress
+            );
+
+            return typeof r.date === "string" &&
+                r.date <= localISO() &&
+                p >= 0 && p <= 100 &&
+                a >= 0 && a <= 100;
+
+        });
+
+        validReports.sort(
+
+            (a, b) => b.date.localeCompare(a.date)
+
+        );
+
+        if (!validReports.length) {
+
+            resetProgress("尚未讀取到監造報表");
+
+            return;
+
+        }
+
+        const latest = validReports[0];
+
+        const p = getProgress(
+            latest.fields.plannedProgress
+        );
+
+        const a = getProgress(
+            latest.fields.actualProgress
+        );
+
+        setText(
+            "project-progress",
+            "工程預定進度：" + p.toFixed(3) + "%"
+        );
+
+        setText(
+            "actual-progress",
+            "工程實際進度：" + a.toFixed(3) + "%"
+        );
+
+        renderProgressBars(p, a);
+
+        const diff = a - p;
+
+        const difference = document.getElementById(
+            "progress-difference"
+        );
+
+        difference.style.fontWeight = "bold";
+
+        if (diff >= 0.0005) {
+
+            difference.textContent =
+                "超前：" + diff.toFixed(3) + " 個百分點";
+
+            difference.style.color = "#2f855a";
+
+        } else if (diff <= -0.0005) {
+
+            difference.textContent =
+                "落後：" + Math.abs(diff).toFixed(3) +
+                " 個百分點";
+
+            difference.style.color = "#c53030";
+
+        } else {
+
+            difference.textContent = "符合預定進度";
+
+            difference.style.color = "#2f855a";
+
+        }
+
+        const [y, m, d] = latest.date.split("-");
+
+        const source =
+            (Number(y) - 1911) + "/" + m + "/" + d +
+            " 監造報表" +
+            (latest.confirmed ? "（已確認）" : "（草稿）");
+
+        setText(
+            "progress-source",
+            "資料來源：" + source
+        );
+
+        setText("notice-progress", source);
+
+    } catch (error) {
+
+        resetProgress("監造報表讀取失敗");
+
+        console.error(error);
+
+    }
+
+}
+
+
+/* =====================================
+   04 讀取工程日誌資料庫
+===================================== */
+
+async function readJournalRecords() {
+
+    const db = await new Promise((resolve, reject) => {
+
+        const request = indexedDB.open(
+
+            "supervision-journal-v1"
+
+        );
+
+        request.onupgradeneeded = () => {
+
+            request.transaction.abort();
+
+        };
+
+        request.onsuccess = () => {
+
+            resolve(request.result);
+
+        };
+
+        request.onerror = () => {
+
+            reject(request.error);
+
+        };
+
+    });
+
+    try {
+
+        return await new Promise((resolve, reject) => {
+
+            const transaction = db.transaction(
+                "logs", "readonly"
+            );
+
+            const request = transaction
+                .objectStore("logs")
+                .getAll();
+
+            request.onsuccess = () => {
+
+                resolve(request.result);
+
+            };
+
+            request.onerror = () => {
+
+                reject(request.error);
+
+            };
+
+        });
+
+    } finally {
+
+        db.close();
+
+    }
+
+}
+
+
+/* =====================================
+   05 今日工地狀況
+===================================== */
+
+function resetSiteStatus(message) {
+
+    const ids = [
+
+        "site-date",
+        "site-workers",
+        "site-item",
+        "site-location",
+        "site-note",
+        "site-photos"
+
+    ];
+
+    ids.forEach(id => setText(id, "--"));
+
+    setText("site-status-title", "今日工地狀況");
+
+    setText("site-source", message);
+
+    setText("notice-journal", message);
+
+}
+
+async function updateSiteStatus() {
+
+    try {
+
+        let records = await readJournalRecords();
+
+        const today = localISO();
+
+        records = records.filter(r =>
+
+            dateKey(r.date) &&
+            dateKey(r.date) <= today
+
+        );
+
+        records.sort((a, b) => {
+
+            return dateKey(b.date)
+                .localeCompare(dateKey(a.date));
+
+        });
+
+        if (!records.length) {
+
+            resetSiteStatus("尚無工程日誌紀錄");
+
+            renderLatestPhotos([]);
+
+            return;
+
+        }
+
+        const latestDate = dateKey(records[0].date);
+
+        const dailyRecords = records.filter(r =>
+
+            dateKey(r.date) === latestDate
+
+        );
+
+        const [y, m, d] = latestDate.split("-");
+
+        const displayDate =
+            (Number(y) - 1911) + "/" + m + "/" + d;
+
+        setText(
+
+            "site-status-title",
+
+            latestDate === today
+                ? "今日工地狀況"
+                : "最新工地狀況"
+
+        );
+
+        setText("site-date", displayDate);
+
+
+        // 工地人數：避免重複加總
+
+        const workerValues = [
+
+            ...new Set(
+
+                dailyRecords
+                    .map(r => r.workers)
+                    .filter(v =>
+                        v !== null &&
+                        v !== undefined &&
+                        String(v).trim() !== ""
+                    )
+                    .map(Number)
+                    .filter(v =>
+                        Number.isInteger(v) && v >= 0
+                    )
+
+            )
+
+        ];
+
+        setText(
+
+            "site-workers",
+
+            workerValues.length === 1
+                ? workerValues[0] + " 人"
+                : workerValues.length > 1
+                    ? "人數不一致，請核對"
+                    : "尚未統計"
+
+        );
+
+
+        // 施工項目
+
+        setText(
+
+            "site-item",
+
+            dailyRecords
+                .map(r => r.item)
+                .filter(Boolean)
+                .join("、") || "--"
+
+        );
+
+
+        // 施工位置
+
+        setText(
+
+            "site-location",
+
+            [...new Set(
+
+                dailyRecords
+                    .map(r => r.location)
+                    .filter(Boolean)
+
+            )].join("、") || "--"
+
+        );
+
+
+        // 施工說明
+
+        setText(
+
+            "site-note",
+
+            dailyRecords
+                .map(r => r.note)
+                .filter(Boolean)
+                .join("\\n") || "--"
+
+        );
+
+
+        // 照片數量
+
+        const photoCount = dailyRecords.reduce(
+
+            (total, r) => total +
+                (Array.isArray(r.photos) ? r.photos.length : 0),
+
+            0
+
+        );
+
+        setText(
+
+            "site-photos",
+
+            photoCount + " 張"
+
+        );
+
+        setText(
+
+            "site-source",
+
+            "資料來源：工程日誌｜共 " +
+            dailyRecords.length + " 筆紀錄"
+
+        );
+
+        setText(
+
+            "notice-journal",
+
+            displayDate + "｜" +
+            dailyRecords.length + " 筆施工紀錄"
+
+        );
+
+        renderLatestPhotos(records);
+
+    } catch (error) {
+
+        resetSiteStatus("工程日誌讀取失敗");
+
+        renderLatestPhotos([]);
+
+        console.error(error);
+
+    }
+
+}
+
+
+/* =====================================
+   06 最新工地照片
+===================================== */
+
+function getPhotoSource(photo) {
+
+    const source =
+        typeof photo === "string"
+            ? photo
+            : photo?.src || photo?.dataUrl || "";
+
+const valid = new RegExp("^data:image/(jpeg|png|webp|gif|avif);base64,", "i");
+
+    return valid.test(source) ? source : "";
+
+}
+
+function renderLatestPhotos(records) {
+
+    const gallery = document.getElementById(
+        "dashboard-photos"
+    );
+
+    const empty = document.getElementById(
+        "dashboard-photo-empty"
+    );
+
+    gallery.replaceChildren();
+
+    const photos = [];
+
+    for (const record of records) {
+
+        const list = Array.isArray(record.photos)
+            ? record.photos
+            : [];
+
+        for (const photo of list) {
+
+            const source = getPhotoSource(photo);
+
+            if (source) {
+
+                photos.push({
+
+                    src: source,
+                    date: record.date,
+                    item: record.item
+
+                });
+
+            }
+
+            if (photos.length >= 6) break;
+
+        }
+
+        if (photos.length >= 6) break;
+
+    }
+
+    if (!photos.length) {
+
+        empty.hidden = false;
+
+        empty.textContent = "尚無快速新增的施工照片";
+
+        return;
+
+    }
+
+    empty.hidden = true;
+
+    photos.forEach(photo => {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+
+        button.className = "photo-card";
+
+        const img = document.createElement("img");
+
+        img.src = photo.src;
+
+        img.alt = photo.item || "工地照片";
+
+        img.loading = "lazy";
+
+        const title = document.createElement("strong");
+
+        title.textContent = photo.item || "施工照片";
+
+        const date = document.createElement("small");
+
+        date.textContent = photo.date || "";
+
+        button.append(img, title, date);
+
+        button.onclick = () => {
+
+            document.getElementById(
+                "dashboard-preview-image"
+            ).src = photo.src;
+
+            document.getElementById(
+                "dashboard-photo-preview"
+            ).showModal();
+
+        };
+
+        gallery.appendChild(button);
+
+    });
+
+}
+
+
+/* =====================================
+   07 自動更新首頁
+===================================== */
+
+function refreshDashboard() {
+
+    updateCalendar();
+
+    updateProjectProgress();
+
+    updateSiteStatus();
+
+}
+
+window.addEventListener(
+    "load",
+    refreshDashboard
+);
+
+window.addEventListener(
+    "focus",
+    refreshDashboard
+);
+
+window.addEventListener(
+    "pageshow",
+    refreshDashboard
+);
+
+window.addEventListener(
+    "storage",
+    updateProjectProgress
+);
+
+document.addEventListener(
+    "close",
+    updateSiteStatus,
+    true
+);
+
+</script>
+
+<script>
+
+function updateProgressChart() {
+
+    const card = document
+        .getElementById("actual-value")
+        .closest(".card");
+
+    // 建立折線圖區域
+    let chartArea = document.getElementById("progress-chart-area");
+
+    if (!chartArea) {
+
+        chartArea = document.createElement("div");
+
+        chartArea.id = "progress-chart-area";
+
+        chartArea.style.cssText = `
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #e1e7ed;
+        `;
+
+        chartArea.innerHTML = `
+            <h3 style="font-size:15px; margin-bottom:12px;">
+                工程進度歷史趨勢
+            </h3>
+
+            <div style="display:flex; gap:16px; font-size:12px;">
+                <span style="color:#347fd6;">● 預定進度</span>
+                <span style="color:#239b69;">● 實際進度</span>
+            </div>
+
+            <canvas id="progress-chart"
+                    style="display:block; width:100%; height:200px;">
+            </canvas>
+
+            <p id="chart-description"
+               style="font-size:11px; color:#718096;">
+            </p>
+        `;
+
+        card.appendChild(chartArea);
+
+    }
+
+    const canvas = document.getElementById("progress-chart");
+
+    const description = document.getElementById("chart-description");
+
+    try {
+
+        // 讀取監造報表
+        const reports = JSON.parse(
+
+            localStorage.getItem(
+                "shin-yu-dsu-reports-v1"
+            ) || "[]"
+
+        );
+
+        const records = reports.map(r => ({
+
+            date: r.date,
+
+            planned: getProgress(r.fields?.plannedProgress),
+
+            actual: getProgress(r.fields?.actualProgress),
+
+            confirmed: r.confirmed
+
+        })).filter(r =>
+
+            r.date &&
+            r.date <= localISO() &&
+            r.planned >= 0 && r.planned <= 100 &&
+            r.actual >= 0 && r.actual <= 100
+
+        ).sort((a, b) =>
+
+            a.date.localeCompare(b.date)
+
+        ).slice(-30);
+
+
+        if (!records.length) {
+
+            canvas.style.display = "none";
+
+            description.textContent =
+                "尚無完整工程進度紀錄";
+
+            return;
+
+        }
+
+        canvas.style.display = "block";
+
+
+        // 設定畫布解析度
+
+        const width = canvas.clientWidth;
+
+        const height = 200;
+
+        if (width < 120) return;
+
+        const ratio = window.devicePixelRatio || 1;
+
+        canvas.width = width * ratio;
+
+        canvas.height = height * ratio;
+
+        const ctx = canvas.getContext("2d");
+
+        ctx.scale(ratio, ratio);
+
+        ctx.clearRect(0, 0, width, height);
+
+
+        // 圖表邊界
+
+        const left = 55;
+
+        const right = 22;
+
+        const top = 20;
+
+        const bottom = 35;
+
+        const chartWidth = width - left - right;
+
+        const chartHeight = height - top - bottom;
+
+
+        // 自動計算縱軸範圍
+
+        const values = records.flatMap(r => [
+
+            r.planned,
+
+            r.actual
+
+        ]);
+
+        const min = Math.max(0, Math.min(...values) - 0.05);
+
+        const max = Math.min(100, Math.max(...values) + 0.05);
+
+        function x(i) {
+
+            if (records.length === 1) {
+
+                return left + chartWidth / 2;
+
+            }
+
+            return left +
+
+                i * chartWidth / (records.length - 1);
+
+        }
+
+        function y(value) {
+
+            return top +
+
+                (max - value) / (max - min) * chartHeight;
+
+        }
+
+
+        // 水平格線
+
+        ctx.font = "11px Microsoft JhengHei";
+
+        ctx.textAlign = "right";
+
+        for (let i = 0; i <= 4; i++) {
+
+            const value = min + (max - min) * i / 4;
+
+            const py = y(value);
+
+            ctx.strokeStyle = "#e2e8f0";
+
+            ctx.lineWidth = 1;
+
+            ctx.beginPath();
+
+            ctx.moveTo(left, py);
+
+            ctx.lineTo(width - right, py);
+
+            ctx.stroke();
+
+            ctx.fillStyle = "#718096";
+
+            ctx.fillText(
+
+                value.toFixed(2) + "%",
+
+                left - 7,
+
+                py + 4
+
+            );
+
+        }
+
+
+        // 日期標示
+
+        ctx.textAlign = "center";
+
+        const interval = Math.max(
+
+            1,
+
+            Math.ceil(records.length / 5)
+
+        );
+
+        records.forEach((r, i) => {
+
+            if (i % interval === 0 || i === records.length - 1) {
+
+                ctx.fillStyle = "#718096";
+
+                ctx.fillText(
+
+                    r.date.slice(5).replace("-", "/"),
+
+                    x(i),
+
+                    height - 10
+
+                );
+
+            }
+
+        });
+
+
+        // 繪製折線
+
+        function drawLine(key, color) {
+
+            ctx.beginPath();
+
+            ctx.strokeStyle = color;
+
+            ctx.lineWidth = 2.5;
+
+            records.forEach((r, i) => {
+
+                if (i === 0) {
+
+                    ctx.moveTo(x(i), y(r[key]));
+
+                } else {
+
+                    ctx.lineTo(x(i), y(r[key]));
+
+                }
+
+            });
+
+            ctx.stroke();
+
+
+            // 折線上的圓點
+
+            records.forEach((r, i) => {
+
+                ctx.beginPath();
+
+                ctx.arc(x(i), y(r[key]), 3.5, 0, Math.PI * 2);
+
+                ctx.fillStyle = color;
+
+                ctx.fill();
+
+            });
+
+        }
+
+        drawLine("planned", "#347fd6");
+
+        drawLine("actual", "#239b69");
+
+
+        // 資料來源說明
+
+        const drafts = records.filter(r => !r.confirmed).length;
+
+        description.textContent =
+
+            "監造報表｜最近 " + records.length +
+
+            " 筆紀錄｜縱軸依資料縮放" +
+
+            (drafts ? "｜含 " + drafts + " 筆草稿" : "");
+
+    } catch (error) {
+
+        canvas.style.display = "none";
+
+        description.textContent = "進度圖表讀取失敗";
+
+        console.error(error);
+
+    }
+
+}
+
+
+// 自動更新折線圖
+
+window.addEventListener("load", updateProgressChart);
+
+window.addEventListener("focus", updateProgressChart);
+
+window.addEventListener("resize", updateProgressChart);
+
+window.addEventListener("storage", updateProgressChart);
+
+</script>
+
+<script src="快速新增/meeting-db.js"></script>
+
+</body>
+</html>

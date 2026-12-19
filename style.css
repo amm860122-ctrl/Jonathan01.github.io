@@ -1,0 +1,312 @@
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f5f5f5;
+  text-align: center;
+  margin: 0;
+}
+
+header {
+  background-color: #2c3e50;
+  color: white;
+  padding: 20px;
+}
+
+nav a {
+  color: white;
+  margin: 0 10px;
+  text-decoration: none;
+}
+
+#hero {
+  background-color: #3498db;
+  color: white;
+  padding: 50px 0;
+}
+
+button {
+  background-color: #fff;
+  color: #3498db;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+}
+
+#completion-date, #days-left {
+  font-size: 18px;
+  color: #2c3e50;
+  margin-top: 10px;
+}
+
+#today-date {
+  font-size: 18px;
+  color: #27ae60;
+  margin-top: 10px;
+}
+
+img {
+  margin-top: 20px;
+  border: 2px solid #3498db;
+  border-radius: 8px;
+}
+
+.container {
+  display: flex;          /* 啟用 flex 排版 */
+  align-items: center;    /* 垂直置中 */
+  justify-content: center;/* 水平置中整個區塊 */
+  gap: 30px;              /* 左右間距 */
+  margin-top: 20px;
+}
+
+.left img {
+  border: 2px solid #3498db;
+  border-radius: 8px;
+}
+
+.right {
+  font-size: 18px;
+  color: #2c3e50;}
+
+  上傳照片
+.gallery {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.photo-card {
+  width: 200px;
+  text-align: center;
+}
+
+.photo-card img {
+  width: 100%;
+  border: 2px solid #3498db;
+  border-radius: 8px;
+}
+
+.photo-card p {
+  margin-top: 5px;
+  font-size: 14px;
+  color: #2c3e50;
+}
+顯示照片
+.photo-card {
+  display: inline-block;
+  margin: 10px;
+  text-align: center;
+}
+
+.photo-card img {
+  border: 2px solid #3498db;
+  border-radius: 8px;
+}
+
+手機打開
+.container {
+  display: flex;
+  flex-wrap: wrap; /* 小螢幕時自動換行 */
+}
+
+.left, .right {
+  flex: 1 1 300px; /* 每個區塊最小寬度 300px */
+  margin: 10px;
+}
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+最下面
+#quick-actions {
+  margin-top: 40px;
+  padding: 20px;
+  background-color: #f9f9f9;
+  border-top: 2px solid #3498db;
+  text-align: center;
+}
+
+#quick-actions h2 {
+  margin-bottom: 15px;
+  color: #2c3e50;
+}
+
+.actions button {
+  margin: 10px;
+  padding: 12px 20px;
+  font-size: 16px;
+  background-color: #3498db;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.actions button i {
+  margin-right: 8px;
+}
+
+.actions button:hover {
+  background-color: #2980b9;
+}
+
+今日施工
+#site-status {
+  margin-top: 40px;
+  padding: 20px;
+  background-color: #f9f9f9;
+  border: 2px solid #3498db;
+  border-radius: 8px;
+}
+
+#site-status h2 {
+  margin-bottom: 15px;
+  color: #2c3e50;
+}
+
+
+下行
+#bottom-row {
+  display: flex;
+  justify-content: space-around; /* 讓兩個區塊平均分布 */
+  align-items: flex-start;
+  margin-top: 40px;
+  padding: 20px;
+  background-color: #f9f9f9;
+  border-top: 2px solid #3498db;
+}
+
+.status, .quick-actions {
+  flex: 1;              /* 各佔一半寬度 */
+  margin: 10px;
+  padding: 20px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background-color: #fff;
+}
+
+.quick-actions button {
+  margin: 8px;
+  padding: 10px 18px;
+  font-size: 16px;
+  background-color: #3498db;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.quick-actions button:hover {
+  background-color: #2980b9;
+}
+
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); /* 兩欄 */
+  gap: 10px; /* 間距 */
+}
+
+.grid img {
+  width: 100%;
+  border: 1px solid #ccc;
+}
+
+
+
+/* ===== 1. 全局基礎設定 ===== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Microsoft JhengHei", "PingFang TC", Arial, sans-serif;
+}
+
+body {
+    background-color: #f5f7fa;
+    color: #333333;
+}
+
+/* ===== 2. 最下方藍色區塊 (#hero) ===== */
+#hero {
+    background-color: #2b82c9;
+    color: #ffffff;
+    padding: 24px;
+    text-align: center;
+    margin-top: 30px;
+    box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+}
+
+#hero h3 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+
+/* -------------------------12/11
+/* 月份分類區域 */
+.monthbar {
+    background: #ffffff;
+    border: 1px solid #dbe3eb;
+    border-radius: 12px;
+    padding: 18px;
+    margin: 20px 0;
+}
+
+.monthbar h3 {
+    font-size: 16px;
+    margin: 0 0 15px;
+    color: #293e50;
+}
+
+/* 月份按鈕排列 */
+.monthbuttons {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+}
+
+/* 月份按鈕樣式 */
+.monthbuttons button {
+    background: white;
+    color: #293e50;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+    font-size: 15px;
+    transition: 0.2s;
+}
+
+/* 全部紀錄按鈕 */
+.monthbuttons button:first-child {
+    grid-column: 1 / -1;
+}
+
+/* 滑鼠移入效果 */
+.monthbuttons button:hover {
+    background: #e5edf5;
+}
+
+/* 選取月份效果 */
+.monthbuttons button[aria-pressed="true"] {
+    background: #293e50;
+    color: white;
+    border-color: #293e50;
+}
+
+/* 每月施工紀錄標題 */
+.monthheading td {
+    background: #e5edf5;
+    color: #293e50;
+    font-weight: bold;
+    padding: 14px;
+}
+
+/* 手機畫面 */
+@media (max-width: 600px) {
+    .monthbuttons {
+        grid-template-columns: repeat(4, 1fr);
+    }
+}
