@@ -1,0 +1,2345 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSU｜建築工程監造報表</title>
+
+<style>
+
+:root {
+    --navy: #15314f;
+    --blue: #245c8b;
+    --bg: #edf1f6;
+    --line: #d7e0e9;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    font: 15px "Microsoft JhengHei", sans-serif;
+    color: #24394c;
+}
+
+button, a, input, select, textarea {
+    font: inherit;
+}
+
+header {
+    background: var(--navy);
+    color: white;
+    padding: 22px 4%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+header h1 {
+    margin: 5px 0 0;
+    font-size: 25px;
+}
+
+header small {
+    color: #c0d1e2;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    border: 1px solid #8294a8;
+    border-radius: 6px;
+    padding: 9px 14px;
+}
+
+main {
+    max-width: 1130px;
+    margin: auto;
+    padding: 22px;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+button {
+    padding: 10px 14px;
+    cursor: pointer;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: white;
+    color: var(--navy);
+    font-weight: bold;
+}
+
+.primary {
+    background: var(--blue);
+    color: white;
+    border-color: var(--blue);
+}
+
+button:hover {
+    filter: brightness(.95);
+}
+
+.hint {
+    font-size: 13px;
+    color: #66798b;
+    margin: 10px 0 16px;
+}
+
+/* =========================
+   統計儀表板
+========================= */
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.stat {
+    background: white;
+    padding: 16px;
+    border-radius: 10px;
+    border-left: 4px solid var(--blue);
+    box-shadow: 0 2px 7px #132d4710;
+}
+
+.stat strong {
+    display: block;
+    font-size: 27px;
+    margin-top: 6px;
+}
+
+.panel {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    margin: 16px 0;
+    padding: 18px;
+}
+
+.panel h2 {
+    margin: 0 0 12px;
+    font-size: 18px;
+}
+
+.panel textarea,
+.panel input,
+.panel select {
+    width: 100%;
+    padding: 9px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+    color: #24394c;
+}
+
+.panel textarea {
+    min-height: 120px;
+    font: 13px Consolas, monospace;
+    resize: vertical;
+    margin: 10px 0;
+}
+
+.filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr 2fr;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.record {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    margin-top: 8px;
+}
+
+.record small {
+    display: block;
+    color: #66798b;
+    margin-top: 5px;
+}
+
+#status {
+    color: #176d45;
+    font-size: 13px;
+    min-height: 1.5em;
+}
+
+/* =========================
+   A4 正式報表
+========================= */
+
+.paper-wrap {
+    overflow: auto;
+    padding: 15px;
+    background: #dbe3ed;
+    border-radius: 8px;
+    margin-top: 15px;
+}
+
+.paper {
+    background: white;
+    color: #111;
+    width: 210mm;
+    min-height: 297mm;
+    padding: 10mm 12mm;
+    margin: auto;
+    box-shadow: 0 2px 12px #1c34452b;
+    font: 10.5pt/1.33 "DFKai-SB", "標楷體",
+          "Microsoft JhengHei", serif;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+}
+
+.paper-top {
+    font-size: 11pt;
+}
+
+.office {
+    text-align: center;
+    margin: 1mm 0 9mm;
+    font-size: 12pt;
+}
+
+.paper h2 {
+    text-align: center;
+    font-size: 18pt;
+    margin: 0 0 2mm;
+    letter-spacing: 1px;
+}
+
+.line {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px;
+    flex-wrap: wrap;
+    font-size: 10.5pt;
+    margin-bottom: 1mm;
+}
+
+.edit {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-width: 1em;
+    cursor: text;
+}
+
+.edit:focus {
+    outline: 2px solid #76a8dc;
+    background: #f2f7ff;
+}
+
+.edit:empty:before {
+    content: attr(data-placeholder);
+    color: #a4a9b0;
+}
+
+.inline-edit {
+    display: inline-block;
+    min-width: 2.8em;
+}
+
+.report {
+    border: 2px solid #111;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+th, td {
+    border: 1px solid #111;
+    padding: 1mm 0.7mm;
+    font-weight: normal;
+    text-align: center;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+.meta th {
+    font-size: 10pt;
+}
+
+.meta td .edit {
+    min-height: 1.2em;
+}
+
+.left {
+    text-align: left;
+}
+
+.section-title {
+    border-top: 1px solid #111;
+    border-bottom: 1px solid #111;
+    padding: 1mm .8mm;
+    font-size: 10.5pt;
+}
+
+.progress-table th {
+    height: 11mm;
+}
+
+.progress-table td {
+    height: 5.3mm;
+    padding: .6mm .7mm;
+}
+
+.progress-table td:first-child,
+.progress-table td:nth-child(2) {
+    background: #f0f0f0;
+}
+
+.progress-table .edit {
+    min-height: 1.1em;
+}
+
+.detail {
+    padding: 1mm .8mm;
+    min-height: 7mm;
+}
+
+.safety {
+    padding: 1mm .8mm;
+    min-height: 14mm;
+}
+
+.safety-line {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.safety input {
+    margin: 0;
+    vertical-align: middle;
+}
+
+.signature {
+    border-top: 1px solid #111;
+    min-height: 15mm;
+    padding: 1mm;
+}
+
+.notes {
+    font-size: 8pt;
+    line-height: 1.25;
+    margin-top: 1mm;
+    position: relative;
+    padding-left: 6mm;
+}
+
+.notes span {
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+.notes ol {
+    padding-left: 4mm;
+    margin: 0;
+}
+
+.notes li {
+    padding: 0;
+    margin: 0;
+}
+
+.footer-note {
+    margin-top: auto;
+    text-align: right;
+    font-size: 9pt;
+    padding-top: 8mm;
+}
+
+.date-print {
+    white-space: nowrap;
+}
+
+input[type="date"] {
+    padding: 5px;
+    border: 1px solid #c8d6e4;
+    border-radius: 4px;
+}
+
+#printHost {
+    position: fixed;
+    left: -12000px;
+    top: 0;
+    width: 210mm;
+}
+
+.draft-print {
+    font: 10pt "Microsoft JhengHei", sans-serif;
+    text-align: right;
+    color: #9d2f2f;
+}
+
+/* =========================
+   A4 PDF 列印設定
+========================= */
+
+@page {
+    size: A4 portrait;
+    margin: 0;
+}
+
+@media print {
+
+    body {
+        background: white;
+        margin: 0;
+        padding: 0;
+    }
+
+    body > header,
+    body > main {
+        display: none !important;
+    }
+
+    #printHost {
+        position: static !important;
+        left: auto !important;
+        display: block;
+        width: 210mm;
+    }
+
+    #printHost .paper {
+        box-shadow: none;
+        margin: 0;
+        width: 210mm;
+        padding: 10mm 12mm;
+    }
+
+    .edit:empty:before {
+        content: none;
+    }
+
+    .edit:focus {
+        outline: none;
+        background: none;
+    }
+
+    .report tr,
+    .notes,
+    .signature {
+        break-inside: avoid;
+    }
+
+    * {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+}
+
+@media(max-width: 720px) {
+
+    main {
+        padding: 12px;
+    }
+
+    header h1 {
+        font-size: 20px;
+    }
+
+    .dashboard {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .filters {
+        grid-template-columns: 1fr;
+    }
+
+    .paper-wrap {
+        padding: 8px;
+    }
+
+    .panel {
+        padding: 12px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <div>
+        <small>信友堂工程｜監造管理平台</small>
+        <h1>DSU 建築工程監造報表</h1>
+    </div>
+
+    <a href="../index.html">🏠 返回首頁</a>
+
+</header>
+
+<main>
+
+<!-- 統計儀表板 -->
+
+<div class="dashboard">
+
+    <div class="stat">
+        報表總數
+        <strong id="statTotal">0</strong>
+    </div>
+
+    <div class="stat" style="border-color:#168052">
+        已確認
+        <strong id="statOK">0</strong>
+    </div>
+
+    <div class="stat" style="border-color:#b58a21">
+        草稿
+        <strong id="statDraft">0</strong>
+    </div>
+
+    <div class="stat">
+        本月報表
+        <strong id="statMonth">0</strong>
+    </div>
+
+</div>
+
+<!-- 施工日誌匯入 -->
+
+<section class="panel">
+
+    <h2>施工日誌匯入</h2>
+
+    <p class="hint">
+        請先將每日施工日誌交給 ChatGPT 整理成 JSON，
+        再貼上或匯入檔案。
+        未提供的數量與進度保留空白。
+    </p>
+
+    <div class="actions">
+
+        <button id="exampleJSON">
+            載入範例 JSON
+        </button>
+
+        <button id="downloadExample">
+            下載 JSON 範本
+        </button>
+
+        <button onclick="$('jsonFile').click()">
+            上傳 JSON 檔
+        </button>
+
+    </div>
+
+    <input id="jsonFile"
+           type="file"
+           accept=".json,application/json"
+           hidden
+           style="display:none">
+
+    <textarea id="jsonInput"
+              placeholder="貼上 AI 整理後的施工日誌 JSON"></textarea>
+
+    <button class="primary" onclick="importLog()">
+        預覽及帶入報表
+    </button>
+
+    <p id="status" role="status"></p>
+
+</section>
+
+<!-- 操作選單 -->
+
+<div class="toolbar" id="formToolbar">
+
+    <div>
+        <label for="reportDate">填報日期：</label>
+        <input id="reportDate" type="date">
+    </div>
+
+    <div class="actions">
+
+        <button onclick="resetReport()">
+            ＋ 新增空白報表
+        </button>
+
+        <button onclick="loadSample()">
+            載入原表範例
+        </button>
+
+        <button onclick="saveRecord()">
+            💾 儲存報表
+        </button>
+
+        <button class="primary" onclick="printReport()">
+            🖨 列印 / PDF
+        </button>
+
+    </div>
+
+</div>
+
+<div class="toolbar">
+
+    <span id="sourceLabel" class="hint">
+        來源：手動填寫
+    </span>
+
+    <button id="addRow">
+        ＋ 增加施工項目
+    </button>
+
+</div>
+
+<p class="hint">
+    點擊表內文字或空白欄位即可修改。
+    工安內容為預填文字，請確認當日實際狀況。
+    修改表格後須重新確認。
+</p>
+
+<label>
+    <input type="checkbox" id="confirmed">
+    我已確認本日監造內容及預填工安事項符合實際情況
+</label>
+
+<!-- =================================
+     正式 A4 監造報表
+================================= -->
+
+<div class="paper-wrap">
+
+<article class="paper" id="paper">
+
+    <div class="paper-top">附表五-1</div>
+
+    <div class="office">
+        <span class="edit"
+              contenteditable="true"
+              data-key="office">
+            程景玄建築師事務所
+        </span>
+    </div>
+
+    <h2>建築工程監造報表</h2>
+
+    <div class="line">
+
+        <span>
+            表報編號：
+            <span class="edit inline-edit"
+                  contenteditable="true"
+                  data-key="number"
+                  data-placeholder="請輸入"></span>
+        </span>
+
+    </div>
+
+    <div class="line">
+
+        <span>
+            本日天氣：上午
+            <span class="edit inline-edit"
+                  contenteditable="true"
+                  data-key="am"
+                  data-placeholder="天氣"></span>
+
+           　下午
+            <span class="edit inline-edit"
+                  contenteditable="true"
+                  data-key="pm"
+                  data-placeholder="天氣"></span>
+        </span>
+
+        <span class="date-print">
+            填報日期：<span id="dateText"></span>
+        </span>
+
+    </div>
+
+    <div class="report">
+
+        <!-- 工程基本資料 -->
+
+        <table class="meta">
+
+            <colgroup>
+                <col style="width:17%">
+                <col style="width:9%">
+                <col style="width:11%">
+                <col style="width:11%">
+                <col style="width:10%">
+                <col style="width:12%">
+                <col style="width:12%">
+                <col style="width:18%">
+            </colgroup>
+
+            <tr>
+                <th>工程名稱</th>
+
+                <td colspan="7" class="left">
+                    <div class="edit"
+                         contenteditable="true"
+                         data-key="project">
+                        社團法人台北市中華基督教長老會信友堂新建工程
+                    </div>
+                </td>
+            </tr>
+
+            <tr>
+
+                <th>契約工期</th>
+                <td>
+                    <div class="edit"
+                         contenteditable="true"
+                         data-key="duration">1156 天</div>
+                </td>
+
+                <th>開工日期</th>
+                <td>
+                    <div class="edit"
+                         contenteditable="true"
+                         data-key="start">112.11.27</div>
+                </td>
+
+                <th>預定完工<br>日期</th>
+                <td>
+                    <div class="edit"
+                         contenteditable="true"
+                         data-key="plannedEnd">117.08.16</div>
+                </td>
+
+                <th>實際完工<br>日期</th>
+                <td>
+                    <div class="edit"
+                         contenteditable="true"
+                         data-key="actualEnd"></div>
+                </td>
+
+            </tr>
+
+            <tr>
+
+                <th colspan="2">契約變更次數</th>
+
+                <td>
+                    <div class="edit"
+                         contenteditable="true"
+                         data-key="changes">0 次</div>
+                </td>
+
+                <th colspan="2">工期展延天數</th>
+
+                <td>
+                    <div class="edit"
+                         contenteditable="true"
+                         data-key="extension">0 天</div>
+                </td>
+
+                <th rowspan="2">契約金額</th>
+
+                <td rowspan="2">
+                    <div class="edit"
+                         contenteditable="true"
+                         data-key="amount">
+                        532,350,000 元
+                    </div>
+                </td>
+
+            </tr>
+
+            <tr>
+
+                <th>預定進度(%)</th>
+
+                <td colspan="2">
+                    <div class="edit"
+                         contenteditable="true"
+                         data-key="plannedProgress"></div>
+                </td>
+
+                <th colspan="2">實際進度(%)</th>
+
+                <td>
+                    <div class="edit"
+                         contenteditable="true"
+                         data-key="actualProgress"></div>
+                </td>
+
+            </tr>
+
+        </table>
+
+        <!-- 第一項 -->
+
+        <div class="section-title">
+            一、工程進行情況（含約定之重要施工項目及數量）：
+        </div>
+
+        <table class="progress-table">
+
+            <colgroup>
+                <col style="width:7%">
+                <col style="width:45%">
+                <col style="width:8%">
+                <col style="width:11%">
+                <col style="width:14%">
+                <col style="width:15%">
+            </colgroup>
+
+            <thead>
+                <tr>
+                    <th>項次</th>
+                    <th>施工項目</th>
+                    <th>單位</th>
+                    <th>契約數量</th>
+                    <th>本日<br>完成數量</th>
+                    <th>累計<br>完成數量</th>
+                </tr>
+            </thead>
+
+            <tbody id="workRows"></tbody>
+
+        </table>
+
+        <!-- 第二項 -->
+
+        <div class="section-title">
+            二、監督依照設計圖說施工（含約定之檢驗停留點及施工抽查等情形）：
+        </div>
+
+        <div class="detail edit"
+             contenteditable="true"
+             data-key="supervision"></div>
+
+        <!-- 第三項 -->
+
+        <div class="section-title">
+            三、查核材料規格及品質（含約定之檢驗停留點、材料設備管制及檢（試）驗等抽驗情形）：
+        </div>
+
+        <div class="detail edit"
+             contenteditable="true"
+             data-key="materials"></div>
+
+        <!-- 第四項 -->
+
+        <div class="section-title">
+            四、督導工地職業安全衛生事項：
+        </div>
+
+        <div class="safety">
+
+            <div class="safety-line">
+
+                （一）施工廠商施工前檢查事項辦理情形：
+
+                <label>
+                    <input type="radio"
+                           name="safety"
+                           value="完成">
+                    完成
+                </label>
+
+                <label>
+                    <input type="radio"
+                           name="safety"
+                           value="未完成">
+                    未完成
+                </label>
+
+            </div>
+
+            <div class="edit"
+                 contenteditable="true"
+                 data-key="safetyBefore"></div>
+
+            <div>
+                （二）其他工地安全衛生督導事項：
+            </div>
+
+            <div class="edit"
+                 contenteditable="true"
+                 data-key="safetyOther"></div>
+
+        </div>
+
+        <!-- 第五項 -->
+
+        <div class="section-title">
+            五、其他約定監造事項（含重要事項紀錄、主辦機關指示及通知廠商辦理事項等）：
+        </div>
+
+        <div class="detail edit"
+             contenteditable="true"
+             data-key="other"></div>
+
+        <!-- 監造簽名 -->
+
+        <div class="signature">
+            監造單位簽名：
+
+            <div class="edit"
+                 contenteditable="true"
+                 data-key="signature"></div>
+        </div>
+
+    </div>
+
+    <!-- 原表註記 -->
+
+    <div class="notes">
+
+        <span>註：</span>
+
+        <ol>
+
+            <li>
+                監造報告表原則應包含上述欄位；惟若上述欄位之內容業詳載於廠商填報之施工日誌，並按時陳報監造單位核備者，則監造報表之該等欄位可載明參詳施工日誌。
+            </li>
+
+            <li>
+                本表原則應按日填寫，機關另有規定者，從其規定；若屬委外監造之工程，則一律按日填寫。未達查核金額或工期為九十日曆天以下之工程，得由機關統一訂定內部稽查程序及監造報告表之填報方式與周期。
+            </li>
+
+            <li>
+                本監造報告表格式僅供參考，各機關亦得依契約約定事項，自行增訂之。
+            </li>
+
+            <li>
+                契約工期如有修正，應填修正後之契約工期，含展延工期及不計工期天數；如有依契約變更設計，預定進度及實際進度應填變更設計後計算之進度。
+            </li>
+
+            <li>
+                公共工程屬建築物者，仍應依本表辦理。惟該工程之監造人（建築師），應另依內政部九十六年六月六日台內營字第○九六○○八○二九五○號令頒之「建築物（監督、查核）報告表」填報（頻率按該表註2辦理）。
+            </li>
+
+        </ol>
+
+    </div>
+
+    <!-- 右下角自動顯示月份範圍 -->
+
+    <div class="footer-note" id="footerNote"></div>
+
+</article>
+</div>
+
+<!-- 歷次監造報表 -->
+
+<section class="panel">
+
+    <h2>歷次監造報表</h2>
+
+    <div class="filters">
+
+        <select id="yearFilter">
+            <option value="">全部年度</option>
+        </select>
+
+        <select id="monthFilter">
+            <option value="">全部月份</option>
+        </select>
+
+        <input id="searchFilter"
+               placeholder="搜尋日期／編號／施工項目">
+
+    </div>
+
+<div class="actions">
+    <button
+        style="background:#16835a;color:white;"
+        onclick="printMonthlyPDF()">
+        整月列印 PDF
+    </button>
+</div>
+
+    <input id="backupFile"
+           type="file"
+           accept=".json"
+           hidden
+           style="display:none">
+
+    <div id="records"></div>
+
+</section>
+
+</main>
+
+<!-- A4 列印專用區 -->
+
+<div id="printHost" aria-hidden="true"></div>
+
+<script>
+
+/* =========================
+   基本資料設定
+========================= */
+
+const $ = id => document.getElementById(id);
+
+const field = key =>
+    document.querySelector('#paper [data-key="' + key + '"]');
+
+const fixed = {
+    office: "程景玄建築師事務所",
+    project: "社團法人台北市中華基督教長老會信友堂新建工程",
+    duration: "1156 天",
+    start: "112.11.27",
+    plannedEnd: "117.08.16",
+    changes: "0 次",
+    extension: "0 天",
+    amount: "532,350,000 元"
+};
+
+const safetyDefault =
+    "1.實施勤前教育 2.新進勞工提報勞保資料及安全衛生教育訓練紀錄(無) 3. 檢查勞工個人護具。";
+
+const dailyKeys = [
+    "number",
+    "am",
+    "pm",
+    "actualEnd",
+    "plannedProgress",
+    "actualProgress",
+    "supervision",
+    "materials",
+    "safetyBefore",
+    "safetyOther",
+    "other",
+    "signature"
+];
+
+const keys = [...Object.keys(fixed), ...dailyKeys];
+
+const STORAGE = "shin-yu-dsu-reports-v1";
+
+let reports = [];
+let dirty = false;
+let activeDate = null;
+let source = "";
+let confirmed = false;
+let printTarget = null;
+
+function set(key, value) {
+
+    const node = field(key);
+
+    if (node) {
+        node.textContent = String(value ?? "");
+    }
+}
+
+/* =========================
+   日期及民國年轉換
+========================= */
+
+function today() {
+
+    const d = new Date();
+
+    return [
+        d.getFullYear(),
+        String(d.getMonth() + 1).padStart(2, "0"),
+        String(d.getDate()).padStart(2, "0")
+    ].join("-");
+}
+
+function validDate(s) {
+
+    if (
+        typeof s !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(s)
+    ) {
+        return false;
+    }
+
+    const [y,m,d] = s.split("-").map(Number);
+
+    const v = new Date(y, m - 1, d);
+
+    return y > 1911 &&
+           v.getFullYear() === y &&
+           v.getMonth() === m - 1 &&
+           v.getDate() === d;
+}
+
+function rocDate(s) {
+
+    if (!validDate(s)) return "";
+
+    const [y,m,d] = s.split("-").map(Number);
+
+    const day = new Date(y,m-1,d).getDay();
+
+    return (y - 1911) +
+        " 年 " + m +
+        " 月 " + d +
+        " 日（星期" +
+        "日一二三四五六"[day] + "）";
+}
+
+/* 右下角日期：
+   自動判斷每月1日至月底 */
+
+function monthText(s) {
+
+    if (!validDate(s)) return "";
+
+    const [y,m] = s.split("-").map(Number);
+
+    const lastDay = new Date(y,m,0).getDate();
+
+    const prefix =
+        (y - 1911) + String(m).padStart(2,"0");
+
+    return "信友堂 " +
+        prefix + "01-" +
+        prefix + String(lastDay).padStart(2,"0");
+}
+
+function dateUpdate() {
+
+    $("dateText").textContent =
+        rocDate($("reportDate").value);
+
+    $("footerNote").textContent =
+        monthText($("reportDate").value);
+}
+
+/* =========================
+   建立施工項目表格
+========================= */
+
+function buildRows(count = 7) {
+
+    const body = $("workRows");
+
+    body.replaceChildren();
+
+    for (let i = 0; i < count; i++) {
+
+        const tr = document.createElement("tr");
+
+        for (let j = 0; j < 6; j++) {
+
+            const td = document.createElement("td");
+
+            const span = document.createElement("div");
+
+            span.className = "edit";
+            span.contentEditable = "true";
+            span.dataset.key = "row" + i + "-" + j;
+
+            if (j === 1) {
+                td.className = "left";
+            }
+
+            td.append(span);
+            tr.append(td);
+        }
+
+        body.append(tr);
+    }
+}
+
+function plain(v) {
+
+    return typeof v === "string" ||
+           typeof v === "number"
+        ? String(v)
+        : "";
+}
+
+/* 空白監造報表 */
+
+function blankReport(contract = fixed) {
+
+    return {
+        date: today(),
+
+        fields: {
+            ...Object.fromEntries(
+                dailyKeys.map(k => [k, ""])
+            ),
+            ...fixed,
+            ...contract,
+            safetyBefore: safetyDefault
+        },
+
+        rows: [],
+
+        safety: "完成",
+
+        source: "",
+
+        confirmed: false
+    };
+}
+
+/* 取得目前填寫內容 */
+
+function snapshot() {
+
+    const fields = Object.fromEntries(
+        keys.map(k => [
+            k,
+            field(k).innerText.trim()
+        ])
+    );
+
+    const rows = [...$("workRows").rows].map(tr =>
+        [...tr.cells].map(td => td.innerText.trim())
+    );
+
+    return {
+        date: $("reportDate").value,
+        fields,
+        rows,
+        safety: document.querySelector(
+            '[name="safety"]:checked'
+        )?.value || "",
+        source,
+        confirmed,
+        updated: Date.now()
+    };
+}
+
+/* 載入報表 */
+
+function loadRecord(r, stored = false) {
+
+    keys.forEach(k => set(k, r.fields?.[k] ?? ""));
+
+    buildRows(Math.max(7,r.rows?.length || 0));
+
+    (r.rows || []).forEach((row,i) => {
+
+        row.forEach((v,j) => {
+            set("row" + i + "-" + j, v);
+        });
+    });
+
+    $("reportDate").value = r.date;
+
+    dateUpdate();
+
+    document.querySelectorAll('[name="safety"]')
+        .forEach(x => {
+
+            x.checked = x.value === r.safety;
+        });
+
+    source = r.source || "";
+
+    confirmed = Boolean(r.confirmed);
+
+    $("confirmed").checked = confirmed;
+
+    $("sourceLabel").textContent = source
+        ? "來源：" + source
+        : "來源：手動填寫";
+
+    activeDate = stored ? r.date : null;
+
+    dirty = false;
+}
+
+function allowSwitch() {
+
+    return !dirty ||
+        confirm("目前有未儲存的修改，確定切換？");
+}
+
+function resetReport() {
+
+    if (!allowSwitch()) return;
+
+    const contract = Object.fromEntries(
+        Object.keys(fixed).map(k => [
+            k,
+            field(k).innerText
+        ])
+    );
+
+    loadRecord(blankReport(contract));
+}
+
+function loadSample() {
+
+    if (!allowSwitch()) return;
+
+    const r = blankReport();
+
+    r.date = "2026-11-01";
+
+    r.source = "原表範例（115/11/01）";
+
+    Object.assign(r.fields, {
+        am: "晴",
+        pm: "晴",
+        plannedProgress: "49.877 %",
+        actualProgress: "49.586 %",
+        supervision: "有",
+        materials: "無",
+        other: "1. 無。"
+    });
+
+    r.rows = [
+        [
+            "1",
+            "土方出土(B5、B2-3 類)",
+            "立方米",
+            "",
+            "0",
+            "9368M3"
+        ],
+        [
+            "2",
+            "開挖支撐",
+            "5 層支撐",
+            "",
+            "",
+            "第6挖第5撐"
+        ],
+        [
+            "3",
+            "基礎版、地下三、二、一層",
+            "",
+            "",
+            "第五支撐解壓",
+            ""
+        ]
+    ];
+
+    loadRecord(r);
+
+    dirty = true;
+}
+
+function message(s) {
+    $("status").textContent = s;
+}
+
+/* =========================
+   本機資料儲存
+========================= */
+
+function persist(list) {
+
+    try {
+
+        localStorage.setItem(
+            STORAGE,
+            JSON.stringify(list)
+        );
+
+        reports = list;
+
+        return true;
+
+    } catch (e) {
+
+        alert(
+            "無法儲存，請確認瀏覽器儲存空間並先匯出備份。"
+        );
+
+        return false;
+    }
+}
+
+function saveRecord() {
+
+    const r = snapshot();
+
+    if (!validDate(r.date)) {
+
+        alert("請填寫正確日期");
+
+        return;
+    }
+
+    if (!r.fields.number) {
+
+        const [y,m,d] = r.date.split("-");
+
+        r.fields.number =
+            "DSU-" +
+            (Number(y)-1911) +
+            m + d;
+
+        set("number",r.fields.number);
+    }
+
+    if (
+        reports.some(x => x.date === r.date) &&
+        activeDate !== r.date &&
+        !confirm("該日期已有紀錄，確定覆蓋？")
+    ) {
+        return;
+    }
+
+    if (!persist([
+        ...reports.filter(x => x.date !== r.date),
+        r
+    ])) return;
+
+    activeDate = r.date;
+
+    dirty = false;
+
+    renderRecords();
+
+    message(
+        "已儲存 " +
+        rocDate(r.date) +
+        (r.confirmed ? "｜已確認" : "｜草稿")
+    );
+
+    alert("監造報表已儲存！");
+}
+
+/* =========================
+   施工日誌 JSON 匯入
+========================= */
+
+const sampleJSON = {
+
+    date: "2026-11-01",
+
+    source: "原表資料轉換範例（非新增正式紀錄）",
+
+    weather: {
+        am: "晴",
+        pm: "晴"
+    },
+
+    plannedProgress: "49.877 %",
+    actualProgress: "49.586 %",
+
+    items: [
+
+        {
+            name: "土方出土(B5、B2-3 類)",
+            unit: "立方米",
+            contractQuantity: "",
+            todayQuantity: 0,
+            cumulativeQuantity: "9368M3"
+        },
+
+        {
+            name: "開挖支撐",
+            unit: "5 層支撐",
+            contractQuantity: "",
+            todayQuantity: "",
+            cumulativeQuantity: "第6挖第5撐"
+        },
+
+        {
+            name: "基礎版、地下三、二、一層",
+            unit: "",
+            contractQuantity: "",
+            todayQuantity: "第五支撐解壓",
+            cumulativeQuantity: ""
+        }
+
+    ]
+};
+
+function normalizeLog(data) {
+
+    if (
+        !data ||
+        !validDate(data.date) ||
+        !Array.isArray(data.items) ||
+        !data.items.every(x =>
+            x &&
+            typeof x.name === "string" &&
+            x.name.trim()
+        )
+    ) {
+        throw Error(
+            "請確認 date（西元 YYYY-MM-DD）與 items 施工項目。"
+        );
+    }
+
+    if (data.items.length > 100) {
+        throw Error("單日施工項目不可超過100筆。");
+    }
+
+    const contract = Object.fromEntries(
+        Object.keys(fixed).map(k => [
+            k, field(k).innerText
+        ])
+    );
+
+    const r = blankReport(contract);
+
+    r.date = data.date;
+
+    r.source = plain(data.source) ||
+        "匯入施工日誌 JSON";
+
+    const progress = v =>
+        typeof v === "number"
+            ? String(v) + " %"
+            : plain(v);
+
+    Object.assign(r.fields, {
+
+        am: plain(data.weather?.am),
+
+        pm: plain(data.weather?.pm),
+
+        plannedProgress:
+            progress(data.plannedProgress),
+
+        actualProgress:
+            progress(data.actualProgress)
+    });
+
+    r.rows = data.items.map((x,i) => [
+
+        String(i + 1),
+
+        x.name,
+
+        plain(x.unit),
+
+        plain(x.contractQuantity),
+
+        plain(x.todayQuantity),
+
+        plain(x.cumulativeQuantity)
+
+    ]);
+
+    return r;
+}
+
+/* 預覽及匯入 */
+
+function importLog() {
+
+    try {
+
+        const data = JSON.parse(
+            $("jsonInput").value
+        );
+
+        const r = normalizeLog(data);
+
+        const detail =
+            "日期：" + rocDate(r.date) +
+            "\n施工項目：" + r.rows.length + " 筆" +
+            "\n上午天氣：" + (r.fields.am || "未提供") +
+            "\n下午天氣：" + (r.fields.pm || "未提供") +
+            "\n監造查驗及簽名不會自動填入。";
+
+        if (!confirm(
+            detail + "\n\n確定帶入本日報表？"
+        )) return;
+
+        if (!allowSwitch()) return;
+
+        const old = reports.find(
+            x => x.date === r.date
+        );
+
+        /* 同日更新時保留監造自行填寫內容 */
+
+        if (old) {
+
+            if (!confirm(
+                "已有同日監造報表，保留原監造查驗及簽名，更新日誌欄位，確定？"
+            )) return;
+
+            const updated = {...old.fields};
+
+            for (const k of [
+                "am",
+                "pm",
+                "plannedProgress",
+                "actualProgress"
+            ]) {
+                updated[k] = r.fields[k];
+            }
+
+            r.fields = updated;
+
+            r.safety = old.safety;
+        }
+
+        loadRecord(r,Boolean(old));
+
+        dirty = true;
+
+        message(
+            "日誌已帶入，請確認工項、監造事項及工安內容後儲存。"
+        );
+
+    } catch (e) {
+
+        alert("匯入失敗：" + e.message);
+    }
+}
+
+/* 讀取 JSON 檔案 */
+
+$("jsonFile").addEventListener(
+    "change",
+    async e => {
+
+        try {
+
+            const f = e.target.files[0];
+
+            if (!f) return;
+
+            $("jsonInput").value =
+                await f.text();
+
+            message(
+                "已讀取 JSON，請按「預覽及帶入報表」。"
+            );
+
+        } catch {
+
+            alert("無法讀取檔案");
+
+        } finally {
+
+            e.target.value = "";
+        }
+    }
+);
+
+/* =========================
+   JSON 下載及資料備份
+========================= */
+
+function downloadJSON(value,name) {
+
+    const blob = new Blob(
+
+        [JSON.stringify(value,null,2)],
+
+        {type:"application/json"}
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const a = document.createElement("a");
+
+    a.href = url;
+
+    a.download = name;
+
+    a.click();
+
+    setTimeout(() => URL.revokeObjectURL(url),1000);
+}
+
+function exportBackup() {
+
+    downloadJSON(
+        {
+            type: "DSU",
+            records
+        },
+        "DSU-備份-" + today() + ".json"
+    );
+}
+
+function validRecord(r) {
+
+    return Boolean(
+        r &&
+        validDate(r.date) &&
+        r.fields &&
+        typeof r.fields === "object" &&
+        keys.every(k =>
+            r.fields[k] == null ||
+            typeof r.fields[k] === "string"
+        ) &&
+        Array.isArray(r.rows) &&
+        r.rows.length <= 100 &&
+        r.rows.every(row =>
+            Array.isArray(row) &&
+            row.length <= 6 &&
+            row.every(x => typeof x === "string")
+        ) &&
+        ["完成","未完成",""].includes(r.safety) &&
+        typeof r.source === "string" &&
+        typeof r.confirmed === "boolean"
+    );
+}
+
+$("backupFile").addEventListener(
+    "change",
+    async e => {
+
+        try {
+
+            const f = e.target.files[0];
+
+            if (!f) return;
+
+            const v = JSON.parse(
+                await f.text()
+            );
+
+            if (
+                v.type !== "DSU" ||
+                !Array.isArray(v.records) ||
+                !v.records.every(validRecord)
+            ) {
+                throw Error("不是有效的 DSU 備份檔");
+            }
+
+            if (!confirm(
+                "合併備份？同日期紀錄將由備份覆蓋。"
+            )) return;
+
+            const all = new Map(
+                reports.map(x => [x.date,x])
+            );
+
+            v.records.forEach(r => {
+                all.set(r.date,r);
+            });
+
+            if (persist([...all.values()])) {
+
+                renderRecords();
+
+                message("備份匯入完成");
+            }
+
+        } catch (err) {
+
+            alert(
+                "備份匯入失敗：" + err.message
+            );
+
+        } finally {
+
+            e.target.value = "";
+        }
+    }
+);
+
+/* =========================
+   歷史報表及年度月份篩選
+========================= */
+
+const make = (tag,text,cls) => {
+
+    const e = document.createElement(tag);
+
+    if (text != null) {
+        e.textContent = text;
+    }
+
+    if (cls) {
+        e.className = cls;
+    }
+
+    return e;
+};
+
+function renderRecords() {
+
+    const selected = $("yearFilter").value;
+
+    const years = [...new Set([
+
+        new Date().getFullYear() - 1911,
+
+        ...reports.map(
+            r => Number(r.date.slice(0,4)) - 1911
+        )
+
+    ])].sort((a,b) => b-a);
+
+    $("yearFilter").replaceChildren(
+
+        new Option("全部年度",""),
+
+        ...years.map(y =>
+            new Option(y + " 年",String(y))
+        )
+    );
+
+    $("yearFilter").value =
+        years.includes(Number(selected))
+            ? selected
+            : "";
+
+    const year = $("yearFilter").value;
+
+    const month = $("monthFilter").value;
+
+    const search =
+        $("searchFilter").value.trim().toLowerCase();
+
+    const list = reports.filter(r =>
+
+        (!year ||
+            Number(r.date.slice(0,4))-1911 === Number(year)
+        ) &&
+
+        (!month ||
+            r.date.slice(5,7) === month
+        ) &&
+
+        (!search ||
+            [
+                r.date,
+                r.fields.number,
+                r.source,
+                ...r.rows.map(x => x[1])
+            ].join(" ").toLowerCase().includes(search)
+        )
+
+    ).sort((a,b) =>
+        b.date.localeCompare(a.date)
+    );
+
+    $("statTotal").textContent =
+        reports.length;
+
+    $("statOK").textContent =
+        reports.filter(r => r.confirmed).length;
+
+    $("statDraft").textContent =
+        reports.filter(r => !r.confirmed).length;
+
+    $("statMonth").textContent =
+        reports.filter(r =>
+            r.date.slice(0,7) === today().slice(0,7)
+        ).length;
+
+    const box = $("records");
+
+    box.replaceChildren();
+
+    if (!list.length) {
+
+        box.append(
+            make("p","尚無符合的報表紀錄","hint")
+        );
+
+        return;
+    }
+
+    list.forEach(r => {
+
+        const card = make("div",null,"record");
+
+        const info = make("div");
+
+        const actions = make("div",null,"actions");
+
+        info.append(
+
+            make(
+                "strong",
+                rocDate(r.date) +
+                "｜" +
+                (r.fields.number || "未編號")
+            ),
+
+            make(
+                "small",
+                (r.confirmed ? "已確認" : "草稿") +
+                "｜施工項目 " +
+                r.rows.filter(x => x[1]).length +
+                " 項｜" +
+                (r.source || "手動填寫")
+            )
+        );
+
+        const open = make("button","開啟");
+
+        open.onclick = () => {
+
+            if (allowSwitch()) {
+
+                loadRecord(r,true);
+
+                $("formToolbar").scrollIntoView({
+                    behavior:"smooth"
+                });
+            }
+        };
+
+        const pdf = make(
+            "button",
+            "🖨 列印 / PDF",
+            "primary"
+        );
+
+        pdf.onclick = () => printReport(r);
+
+        const del = make("button","刪除");
+
+        del.onclick = () => {
+
+            if (
+                confirm(
+                    "確定刪除 " +
+                    rocDate(r.date) +
+                    " 的紀錄？"
+                ) &&
+
+                persist(
+                    reports.filter(x => x.date !== r.date)
+                )
+            ) {
+
+                if (activeDate === r.date) {
+                    activeDate = null;
+                }
+
+                renderRecords();
+            }
+        };
+
+        actions.append(open,pdf,del);
+
+        card.append(info,actions);
+
+        box.append(card);
+    });
+}
+
+/* =========================
+   A4 PDF 快速列印
+========================= */
+
+function buildPrint(r) {
+
+    const host = $("printHost");
+
+    const clone = $("paper").cloneNode(true);
+
+    clone.removeAttribute("id");
+
+    clone.querySelectorAll("[contenteditable]")
+        .forEach(e => {
+
+            e.removeAttribute("contenteditable");
+        });
+
+    keys.forEach(k => {
+
+        const e = clone.querySelector(
+            '[data-key="' + k + '"]'
+        );
+
+        if (e) {
+            e.textContent = r.fields[k] || "";
+        }
+    });
+
+    clone.querySelector("#dateText").textContent =
+        rocDate(r.date);
+
+    clone.querySelector("#footerNote").textContent =
+        monthText(r.date);
+
+    const tbody =
+        clone.querySelector("#workRows");
+
+    tbody.replaceChildren();
+
+    for (let i=0; i<Math.max(7,r.rows.length); i++) {
+
+        const tr = document.createElement("tr");
+
+        for (let j=0;j<6;j++) {
+
+            const td = make(
+                "td",
+                r.rows[i]?.[j] || ""
+            );
+
+            if(j===1) {
+                td.className = "left";
+            }
+
+            tr.append(td);
+        }
+
+        tbody.append(tr);
+    }
+
+    /* 列印時使用正式黑白勾選符號 */
+
+    const line = clone.querySelector(
+        ".safety-line"
+    );
+
+    line.textContent =
+        "（一）施工廠商施工前檢查事項辦理情形：" +
+        (r.safety === "完成" ? " ■" : " □") +
+        "完成 " +
+        (r.safety === "未完成" ? "■" : "□") +
+        "未完成";
+
+    /* 尚未確認的報表加註草稿 */
+
+    if (!r.confirmed) {
+
+        clone.prepend(
+            make(
+                "div",
+                "草稿・未確認",
+                "draft-print"
+            )
+        );
+    }
+
+    clone.querySelectorAll("[id]")
+        .forEach(el => el.removeAttribute("id"));
+
+    host.replaceChildren(clone);
+
+    clone.style.minHeight = "296mm";
+
+    clone.style.zoom = "1";
+
+    /* 自動縮放，盡量維持一張 A4 */
+
+    const maxHeight = 296 * 96 / 25.4;
+
+    const height =
+        clone.getBoundingClientRect().height;
+
+    if (height > maxHeight) {
+
+        clone.style.zoom =
+            String(maxHeight / height);
+    }
+}
+
+let monthlyPrintTargets = null;
+
+function buildMonthlyPrint(list) {
+
+    const host = document.getElementById("printHost");
+    const pages = document.createDocumentFragment();
+
+    list.forEach((record, index) => {
+
+        buildPrint(record);
+
+        const page = document.createElement("div");
+
+        page.style.breakInside = "avoid";
+
+        if (index < list.length - 1) {
+            page.style.breakAfter = "page";
+            page.style.pageBreakAfter = "always";
+        }
+
+        page.appendChild(host.firstElementChild);
+        pages.appendChild(page);
+
+    });
+
+    host.replaceChildren(pages);
+}
+
+function printMonthlyPDF() {
+
+    const year = document.getElementById("yearFilter").value;
+    const month = document.getElementById("monthFilter").value;
+
+    if (!year || !month) {
+        alert("請先選擇要列印的年度及月份。");
+        return;
+    }
+
+    const list = reports.filter(record =>
+        Number(record.date.slice(0, 4)) - 1911 === Number(year) &&
+        Number(record.date.slice(5, 7)) === Number(month)
+    ).sort((a, b) => a.date.localeCompare(b.date));
+
+    if (list.length === 0) {
+        alert("這個月份沒有監造報表。");
+        return;
+    }
+
+    const drafts = list.filter(r => !r.confirmed).length;
+
+    if (!confirm(
+        "確定列印 " + year + " 年 " + month + " 月？\n" +
+        "共 " + list.length + " 份報表。\n" +
+        "其中未確認草稿：" + drafts + " 份。"
+    )) return;
+
+    monthlyPrintTargets = list;
+
+    buildMonthlyPrint(list);
+
+    document.title =
+        "信友堂_" + year + "年" + month + "月監造報表";
+
+    window.print();
+}
+
+window.addEventListener("afterprint", () => {
+    monthlyPrintTargets = null;
+});
+
+const originalTitle = document.title;
+
+function printReport(record = snapshot()) {
+
+    if (!validDate(record.date)) {
+
+        alert("請填寫正確日期");
+
+        return;
+    }
+
+    if (
+        !record.confirmed &&
+        !confirm(
+            "本筆尚未確認，列印將標示「草稿・未確認」。繼續？"
+        )
+    ) {
+        return;
+    }
+
+    printTarget = record;
+
+    buildPrint(record);
+
+    document.title =
+        record.fields.number ||
+        "DSU-" + record.date;
+
+    window.print();
+}
+
+window.addEventListener('beforeprint', () => {
+
+    if (monthlyPrintTargets) {
+        buildMonthlyPrint(monthlyPrintTargets);
+    } else {
+        buildPrint(printTarget || snapshot());
+    }
+
+});
+
+window.addEventListener("afterprint",() => {
+
+    printTarget = null;
+
+    document.title = originalTitle;
+
+    $("printHost").replaceChildren();
+});
+
+/* =========================
+   編輯及系統初始化
+========================= */
+
+function markChanged() {
+
+    dirty = true;
+
+    confirmed = false;
+
+    $("confirmed").checked = false;
+}
+
+$("paper").addEventListener(
+    "input",
+    markChanged
+);
+
+$("paper").addEventListener(
+    "change",
+    markChanged
+);
+
+$("reportDate").addEventListener(
+    "change",
+    () => {
+
+        dateUpdate();
+
+        markChanged();
+    }
+);
+
+$("confirmed").addEventListener(
+    "change",
+    e => {
+
+        confirmed = e.target.checked;
+
+        dirty = true;
+    }
+);
+
+$("addRow").addEventListener(
+    "click",
+    () => {
+
+        const current = snapshot();
+
+        current.rows.push([
+            "","","","","",""
+        ]);
+
+        const priorActive = activeDate;
+
+        loadRecord(current,false);
+
+        activeDate = priorActive;
+
+        markChanged();
+    }
+);
+
+/* 貼上文字時避免帶入其他網頁格式 */
+
+document.addEventListener("paste",e => {
+
+    if (e.target.isContentEditable) {
+
+        e.preventDefault();
+
+        document.execCommand(
+            "insertText",
+            false,
+            e.clipboardData.getData("text/plain")
+        );
+    }
+});
+
+/* 未儲存提醒 */
+
+window.addEventListener("beforeunload",e => {
+
+    if (dirty) {
+
+        e.preventDefault();
+
+        e.returnValue = "";
+    }
+});
+
+/* JSON 範例 */
+
+$("exampleJSON").onclick = () => {
+
+    $("jsonInput").value =
+        JSON.stringify(sampleJSON,null,2);
+};
+
+$("downloadExample").onclick = () => {
+
+    downloadJSON(
+        sampleJSON,
+        "DSU-施工日誌範例.json"
+    );
+};
+
+/* 月份選單 */
+
+for (let m=1;m<=12;m++) {
+
+    $("monthFilter").add(
+
+        new Option(
+            m + " 月",
+            String(m).padStart(2,"0")
+        )
+    );
+}
+
+/* 搜尋及篩選 */
+
+[
+    "yearFilter",
+    "monthFilter",
+    "searchFilter"
+
+].forEach(id => {
+
+    $(id).addEventListener(
+        "input",
+        renderRecords
+    );
+});
+
+/* 讀取歷史資料 */
+
+try {
+
+    const saved = JSON.parse(
+        localStorage.getItem(STORAGE) || "[]"
+    );
+
+    if (
+        !Array.isArray(saved) ||
+        !saved.every(validRecord)
+    ) {
+        throw Error();
+    }
+
+    reports = saved;
+
+} catch {
+
+    message(
+        "無法讀取已儲存資料，請先確認或備份瀏覽器資料。"
+    );
+}
+
+/* 啟動系統 */
+
+loadRecord(blankReport());
+
+renderRecords();
+
+</script>
+
+</body>
+</html>
