@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <title>工地甘特圖</title>
+  <style>
+    body {
+      font-family: "Microsoft JhengHei", sans-serif;
+      margin: 40px;
+    }
+    h2 {
+      text-align: center;
+    }
+    .gantt {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .gantt th, .gantt td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+    }
+    .bar {
+      height: 25px;
+      border-radius: 5px;
+    }
+    .phase1 { background-color: #f9c74f; } /* 地下室出土工程 */
+    .phase2 { background-color: #90be6d; } /* 擋土安全措施工程 */
+    .phase3 { background-color: #577590; } /* 筏基頂版澆置完成 */
+  </style>
+</head>
+<body>
+
+  <h2>工地工程進度甘特圖</h2>
+  <table class="gantt">
+    <tr>
+      <th>施工項目</th>
+      <th>起始日期</th>
+      <th>結束日期</th>
+      <th>進度</th>
+    </tr>
+    <tr>
+      <td>地下室出土工程</td>
+      <td>2026/08/01</td>
+      <td>2026/08/20</td>
+      <td><div class="bar phase1" style="width: 80%;"></div></td>
+    </tr>
+    <tr>
+      <td>擋土安全措施工程</td>
+      <td>2026/08/21</td>
+      <td>2026/09/10</td>
+      <td><div class="bar phase2" style="width: 40%;"></div></td>
+    </tr>
+    <tr>
+      <td>筏基頂版澆置完成</td>
+      <td>2026/09/11</td>
+      <td>2026/09/30</td>
+      <td><div class="bar phase3" style="width: 10%;"></div></td>
+    </tr>
+  </table>
+
+</body>
+</html>
