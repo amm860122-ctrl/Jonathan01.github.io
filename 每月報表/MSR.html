@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>信友堂｜工作月報</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #edf1f6;
+    color: #24394c;
+    font: 15px "Microsoft JhengHei", sans-serif;
+}
+
+/* 網頁標題 */
+
+header {
+    background: #15314f;
+    color: white;
+    padding: 20px 4%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+header a {
+    color: white;
+    text-decoration: none;
+    border: 1px solid #8294a8;
+    border-radius: 6px;
+    padding: 9px 13px;
+}
+
+main {
+    max-width: 1120px;
+    margin: auto;
+    padding: 18px;
+}
+
+/* 功能操作列 */
+
+.toolbar {
+    background: white;
+    border: 1px solid #d7e0e9;
+    border-radius: 9px;
+    padding: 14px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+button, select {
+    font: inherit;
+    border: 1px solid #cbd5e1;
+    background: white;
+    color: #15314f;
+    padding: 9px 13px;
+    border-radius: 6px;
+}
+
+button {
+    cursor: pointer;
+    font-weight: bold;
+}
+
+button:hover {
+    filter: brightness(.96);
+}
+
+.green {
+    background: #16835a;
+    border-color: #16835a;
+    color: white;
+}
+
+.blue {
+    background: #245c8b;
+    border-color: #245c8b;
+    color: white;
+}
+
+#status {
+    min-height: 1.5em;
+    font-size: 13px;
+    margin: 0 0 12px;
+    color: #176b4b;
+}
+
+/* A4 紙張 */
+
+.paper-wrap {
+    overflow: auto;
+    padding: 12px;
+    background: #dfe6ed;
+    border-radius: 8px;
+}
+
+.paper {
+    width: 210mm;
+    height: 297mm;
+    padding: 12mm 10mm 17mm;
+    position: relative;
+    background: white;
+    color: #111;
+    margin: 0 auto 14px;
+    box-shadow: 0 2px 9px #182c4326;
+
+    font: 11pt/1.3
+        "DFKai-SB",
+        "標楷體",
+        "Microsoft JhengHei",
+        serif;
+}
+
+.paper:last-child {
+    margin-bottom: 0;
+}
+
+.paper-content {
+    width: 100%;
+}
+
+/* 正式月報標題 */
+
+.heading {
+    text-align: center;
+    font-size: 16pt;
+    line-height: 1.5;
+    font-weight: bold;
+    margin: 0 0 2mm;
+}
+
+.section-title {
+    font-weight: bold;
+    margin: 1mm 0;
+}
+
+/* 表格設定 */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+th, td {
+    border: 0.7pt solid #111;
+    padding: 0.5mm 1.3mm;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+
+th {
+    font-weight: bold;
+    text-align: center;
+}
+
+/* 日期及工作事項 */
+
+.calendar td:nth-child(-n+2) {
+    text-align: center;
+    padding: 0.25mm;
+}
+
+.calendar tbody tr {
+    height: 5.7mm;
+}
+
+.calendar td:nth-child(n+3) {
+    white-space: pre-wrap;
+}
+
+/* 可直接編輯欄位 */
+
+[contenteditable] {
+    outline: none;
+    cursor: text;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+[contenteditable]:focus {
+    outline: 1px solid #6fa7d9;
+    background: #f0f8ff;
+}
+
+/* 工作人數及時數 */
+
+.staff {
+    text-align: center;
+}
+
+.staff th,
+.staff td {
+    height: 6.3mm;
+}
+
+.staff .hour {
+    color: #c00000;
+}
+
+.staff tfoot td {
+    font-weight: bold;
+}
+
+/* 異常狀況 */
+
+.anomaly {
+    margin: 2mm 0 0 6mm;
+}
+
+.anomaly p {
+    margin: 2mm 0;
+}
+
+.anomaly span {
+    display: inline-block;
+    min-width: 15mm;
+    vertical-align: top;
+    max-width: 90%;
+}
+
+/* 監造單位簽認 */
+
+.sign {
+    margin: 5mm 6mm 0;
+    padding: 2mm 6mm 0;
+    border-top: 0.6pt solid #555;
+    font-size: 12pt;
+    font-weight: bold;
+}
+
+/* 頁碼 */
+
+.page-number {
+    position: absolute;
+    bottom: 7mm;
+    left: 0;
+    width: 100%;
+    font: 9pt Arial, sans-serif;
+    text-align: center;
+    font-weight: bold;
+}
+
+/* =================================
+   A4 PDF 列印設定
+================================= */
+
+@page {
+    size: A4 portrait;
+    margin: 0;
+}
+
+@media print {
+
+    html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: white;
+    }
+
+    header,
+    .toolbar,
+    #status {
+        display: none !important;
+    }
+
+    main {
+        margin: 0;
+        padding: 0;
+        max-width: none;
+    }
+
+    .paper-wrap {
+        padding: 0;
+        overflow: visible;
+        background: white;
+    }
+
+    .paper {
+        box-shadow: none;
+        margin: 0 !important;
+        width: 210mm;
+        height: 296.8mm;
+        break-after: page;
+        page-break-after: always;
+    }
+
+    .paper:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    [contenteditable]:focus {
+        outline: none;
+        background: white;
+    }
+
+    tr {
+        break-inside: avoid;
+    }
+
+    * {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <h1>每月報表｜工作月報</h1>
+
+    <a href="../index.html">返回首頁</a>
+
+</header>
+
+<main>
+
+    <!-- 快速操作 -->
+
+    <div class="toolbar">
+
+        <label>
+            年度
+            <select id="year"></select>
+        </label>
+
+        <label>
+            月份
+            <select id="month"></select>
+        </label>
+
+        <button id="sample">
+            開啟115年11月範例
+        </button>
+
+        <button class="blue" id="save">
+            儲存本月
+        </button>
+
+        <button class="green" id="print">
+            列印／PDF
+        </button>
+
+    </div>
+
+    <p id="status" role="status">
+        可直接點擊各欄位填寫工作事項及工時。
+    </p>
+
+
+    <div class="paper-wrap">
+
+        <!-- =============================
+             第一頁：工作事項及工作進度
+        ============================== -->
+
+        <section class="paper">
+
+            <div class="paper-content">
+
+                <h2 class="heading">
+                    「信友堂新建工程」
+                    <br>
+                    <span id="reportTitle"></span>
+                </h2>
+
+                <div class="section-title">
+                    一、　　工作事項及工作進度
+                </div>
+
+                <table class="calendar">
+
+                    <colgroup>
+                        <col style="width:5.3%">
+                        <col style="width:4%">
+                        <col style="width:47.5%">
+                        <col style="width:43.2%">
+                    </colgroup>
+
+                    <thead>
+
+                        <tr>
+                            <th colspan="2">
+                                日期
+                            </th>
+
+                            <th>
+                                工作事項、工作進度
+                            </th>
+
+                            <th>
+                                備註（發函字號或來函字號或其他）
+                            </th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="days"></tbody>
+
+                </table>
+
+            </div>
+
+            <div class="page-number">
+                1 / 2
+            </div>
+
+        </section>
+
+
+        <!-- =============================
+             第二頁：工時及異常狀況
+        ============================== -->
+
+        <section class="paper">
+
+            <div class="paper-content">
+
+                <div class="section-title"
+                     style="margin-left:6mm">
+                    工作人數及時數
+                </div>
+
+                <table class="staff">
+
+                    <colgroup>
+                        <col style="width:8%">
+                        <col style="width:20%">
+                        <col style="width:22%">
+                        <col style="width:17%">
+                        <col style="width:17%">
+                        <col style="width:16%">
+                    </colgroup>
+
+                    <thead>
+
+                        <tr>
+                            <th>序號</th>
+                            <th>本工作之職務</th>
+                            <th>姓名</th>
+                            <th>本月工作時數</th>
+                            <th>累積工作時數</th>
+                            <th>備註</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="staff"></tbody>
+
+                    <tfoot>
+
+                        <tr>
+
+                            <td colspan="3">
+                                小計
+                            </td>
+
+                            <td id="totalMonth"
+                                class="hour">
+                            </td>
+
+                            <td id="totalCumulative"
+                                class="hour">
+                            </td>
+
+                            <td></td>
+
+                        </tr>
+
+                    </tfoot>
+
+                </table>
+
+
+                <div class="section-title">
+                    二、　　異常狀況及因應對策
+                </div>
+
+                <div class="anomaly">
+
+                    <p>
+                        1.　異常狀況：
+                        <span id="abnormal"
+                              contenteditable="true"></span>
+                    </p>
+
+                    <p>
+                        2.　因應對策：
+                        <span id="response"
+                              contenteditable="true"></span>
+                    </p>
+
+                </div>
+
+
+                <div class="sign">
+
+                    監造單位：
+
+                    <span id="office"
+                          contenteditable="true">
+                        程景玄建築師事務所
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="page-number">
+                2 / 2
+            </div>
+
+        </section>
+
+    </div>
+
+</main>
+
+
+<script>
+
+/* =====================================
+   資料庫設定
+===================================== */
+
+const $ = id => document.getElementById(id);
+
+const PREFIX = "supervision-MSR-v1-";
+
+
+/* 固定監造人員 */
+
+const baseStaff = [
+
+    ["專業負責人", "程景玄", "", "", ""],
+
+    ["協同建築師", "陳嘉懿", "", "", ""],
+
+    ["現場監造人員", "呂宏均", "", "", ""]
+
+];
+
+
+/* =====================================
+   115年11月原始月報資料
+===================================== */
+
+const november = {
+
+    entries: {
+
+        3: [
+            "檢送安全監測系統報告-149\n協議組織會議",
+            ""
+        ],
+
+        6: [
+            "召開第 71 次工務會議。",
+            ""
+        ],
+
+        10: [
+            "檢送安全監測系統報告-150",
+            ""
+        ],
+
+        13: [
+            "召開第 72 次工務會議。",
+            ""
+        ],
+
+        17: [
+            "檢送安全監測系統報告-151",
+            ""
+        ],
+
+        18: [
+            "召開計價會議",
+            ""
+        ],
+
+        20: [
+            "召開第 73 次工務會議。\n今日送審資料：閥類送審、發電機廠驗計畫書、B2F 版機電施工圖、給水汙廢水雨水泵浦送審。",
+            ""
+        ],
+
+        23: [
+            "變更設計追加會議",
+            ""
+        ],
+
+        24: [
+            "檢送安全監測系統報告-152",
+            ""
+        ],
+
+        27: [
+            "召開第 74 次工務會議。",
+            ""
+        ]
+
+    },
+
+    staff: [
+
+        ["專業負責人", "程景玄", "145", "2275", ""],
+
+        ["協同建築師", "陳嘉懿", "135", "1905", ""],
+
+        ["現場監造人員", "呂宏均", "160", "2560", ""]
+
+    ],
+
+    abnormal: "無",
+
+    response: "無",
+
+    office: "程景玄建築師事務所"
+
+};
+
+
+/* =====================================
+   年度及月份
+===================================== */
+
+let activeYear = 115;
+let activeMonth = 11;
+
+let dirty = false;
+
+const currentYear =
+    new Date().getFullYear() - 1911;
+
+const yearMin =
+    Math.min(115, currentYear);
+
+const yearMax =
+    Math.max(118, currentYear + 3);
+
+for (let y = yearMin; y <= yearMax; y++) {
+
+    $("year").add(
+        new Option(y + " 年", y)
+    );
+
+}
+
+for (let m = 1; m <= 12; m++) {
+
+    $("month").add(
+        new Option(m + " 月", m)
+    );
+
+}
+
+
+/* 每月獨立儲存名稱 */
+
+function key(y, m) {
+
+    return PREFIX +
+        y + "-" +
+        String(m).padStart(2, "0");
+
+}
+
+
+/* 自動計算月份天數 */
+
+function daysInMonth(y, m) {
+
+    return new Date(
+        y + 1911,
+        m,
+        0
+    ).getDate();
+
+}
+
+
+/* 建立空白月報 */
+
+function blank() {
+
+    return {
+
+        entries: {},
+
+        staff: baseStaff.map(row => [...row]),
+
+        abnormal: "",
+
+        response: "",
+
+        office: "程景玄建築師事務所"
+
+    };
+
+}
+
+
+/* 建立表格儲存格 */
+
+function makeCell(
+    row,
+    value,
+    editable = false,
+    cls = ""
+) {
+
+    const cell = row.insertCell();
+
+    cell.textContent = value ?? "";
+
+    if (editable) {
+
+        cell.contentEditable = "true";
+
+    }
+
+    if (cls) {
+
+        cell.className = cls;
+
+    }
+
+    return cell;
+
+}
+
+
+/* 顯示系統狀態 */
+
+function status(msg, error = false) {
+
+    $("status").textContent = msg;
+
+    $("status").style.color =
+        error ? "#a63f3f" : "#176b4b";
+
+}
+
+
+/* =====================================
+   載入指定月份
+===================================== */
+
+function load(y, m) {
+
+    let data;
+
+    try {
+
+        const raw = localStorage.getItem(
+            key(y, m)
+        );
+
+        data = raw ? JSON.parse(raw) : null;
+
+        if (data &&
+            (!data.entries ||
+             !Array.isArray(data.staff))) {
+
+            throw new Error("格式錯誤");
+
+        }
+
+    } catch (error) {
+
+        status(
+            "讀取失敗：" + error.message +
+            "；原始儲存資料未刪除。",
+            true
+        );
+
+        return false;
+
+    }
+
+    const sample =
+        !data && y === 115 && m === 11;
+
+    const report =
+        data || (sample ? november : blank());
+
+    activeYear = y;
+    activeMonth = m;
+
+    $("year").value = y;
+    $("month").value = m;
+
+    $("reportTitle").textContent =
+        y + " 年度 " +
+        m + " 月工作月報";
+
+
+    /* 建立當月工作日誌 */
+
+    $("days").replaceChildren();
+
+    for (
+        let day = 1;
+        day <= daysInMonth(y, m);
+        day++
+    ) {
+
+        const row = $("days").insertRow();
+
+        row.dataset.day = day;
+
+        const weekday =
+            "日一二三四五六"[
+                new Date(
+                    y + 1911,
+                    m - 1,
+                    day
+                ).getDay()
+            ];
+
+        makeCell(row, day);
+
+        makeCell(row, weekday);
+
+        makeCell(
+            row,
+            report.entries[day]?.[0],
+            true
+        );
+
+        makeCell(
+            row,
+            report.entries[day]?.[1],
+            true
+        );
+
+    }
+
+
+    /* 建立人員工時 */
+
+    $("staff").replaceChildren();
+
+    baseStaff.forEach((defaultRow, index) => {
+
+        const row = $("staff").insertRow();
+
+        makeCell(row, index + 1);
+
+        const values =
+            report.staff[index] || defaultRow;
+
+        for (let j = 0; j < 5; j++) {
+
+            makeCell(
+                row,
+                values[j],
+                true,
+                (j === 2 || j === 3) ? "hour" : ""
+            );
+
+        }
+
+    });
+
+
+    /* 載入異常狀況及監造單位 */
+
+    ["abnormal", "response", "office"]
+        .forEach(id => {
+
+            $(id).textContent =
+                report[id] ?? "";
+
+        });
+
+    sumHours();
+
+    dirty = false;
+
+    status(
+
+        data
+            ? "已載入本月已儲存報表。"
+
+            : sample
+                ? "115年11月原始PDF範例，尚未儲存。"
+
+                : "本月空白報表，可直接填寫。"
+
+    );
+
+    return true;
+
+}
+
+
+/* =====================================
+   自動計算工作時數
+===================================== */
+
+function hours(text) {
+
+    const value =
+        text.trim().replace(/,/g, "");
+
+    if (!value) return null;
+
+    const number = Number(value);
+
+    return Number.isFinite(number) &&
+           number >= 0
+        ? number
+        : NaN;
+
+}
+
+
+function sumHours() {
+
+    for (const [column, id] of [
+
+        [3, "totalMonth"],
+
+        [4, "totalCumulative"]
+
+    ]) {
+
+        const values = [...$("staff").rows]
+
+            .map(row =>
+                hours(row.cells[column].innerText)
+            )
+
+            .filter(value => value !== null);
+
+        $(id).textContent =
+
+            values.some(Number.isNaN)
+
+                ? "請核對"
+
+                : values.length
+
+                    ? String(
+
+                        Math.round(
+
+                            values.reduce(
+                                (a, b) => a + b,
+                                0
+                            ) * 1000000
+
+                        ) / 1000000
+
+                    )
+
+                    : "";
+
+    }
+
+}
+
+
+/* =====================================
+   擷取目前填寫內容
+===================================== */
+
+function snapshot() {
+
+    const entries = {};
+
+    for (const row of $("days").rows) {
+
+        const values = [
+
+            row.cells[2].innerText.trim(),
+
+            row.cells[3].innerText.trim()
+
+        ];
+
+        if (values.some(Boolean)) {
+
+            entries[row.dataset.day] = values;
+
+        }
+
+    }
+
+    return {
+
+        entries,
+
+        staff: [...$("staff").rows].map(row =>
+
+            [...row.cells]
+                .slice(1)
+                .map(cell => cell.innerText.trim())
+
+        ),
+
+        abnormal:
+            $("abnormal").innerText.trim(),
+
+        response:
+            $("response").innerText.trim(),
+
+        office:
+            $("office").innerText.trim()
+
+    };
+
+}
+
+
+/* 檢查工時格式 */
+
+function validate() {
+
+    const data = snapshot();
+
+    return data.staff.every(row =>
+
+        [row[2], row[3]].every(value =>
+
+            !Number.isNaN(hours(value))
+
+        )
+
+    );
+
+}
+
+
+/* =====================================
+   儲存本月報表
+===================================== */
+
+function save() {
+
+    if (!validate()) {
+
+        status(
+            "工時欄請填非負數字或留白。",
+            true
+        );
+
+        return;
+
+    }
+
+    try {
+
+        localStorage.setItem(
+
+            key(activeYear, activeMonth),
+
+            JSON.stringify(snapshot())
+
+        );
+
+        dirty = false;
+
+        status(
+
+            activeYear + " 年 " +
+
+            activeMonth + " 月報表已儲存。"
+
+        );
+
+    } catch (error) {
+
+        status(
+
+            "儲存失敗：" + error.message +
+            "。請先保留填寫內容。",
+
+            true
+
+        );
+
+    }
+
+}
+
+
+/* =====================================
+   切換月份
+===================================== */
+
+function switchMonth(y, m) {
+
+    if (
+
+        dirty &&
+
+        !confirm(
+            "有尚未儲存的內容，確定切換月份？"
+        )
+
+    ) {
+
+        $("year").value = activeYear;
+
+        $("month").value = activeMonth;
+
+        return;
+
+    }
+
+    if (!load(y, m)) {
+
+        $("year").value = activeYear;
+
+        $("month").value = activeMonth;
+
+    }
+
+}
+
+
+$("year").onchange =
+$("month").onchange = () => {
+
+    switchMonth(
+
+        Number($("year").value),
+
+        Number($("month").value)
+
+    );
+
+};
+
+
+$("sample").onclick = () => {
+
+    switchMonth(115, 11);
+
+};
+
+
+$("save").onclick = save;
+
+
+/* 填寫時即時計算 */
+
+document.querySelector(".paper-wrap")
+    .addEventListener("input", () => {
+
+        dirty = true;
+
+        sumHours();
+
+        status("尚未儲存。");
+
+    });
+
+
+/* 貼上純文字，避免破壞表格格式 */
+
+document.addEventListener("paste", event => {
+
+    if (event.target.isContentEditable) {
+
+        event.preventDefault();
+
+        document.execCommand(
+
+            "insertText",
+
+            false,
+
+            event.clipboardData.getData("text/plain")
+
+        );
+
+    }
+
+});
+
+
+/* 離開前提醒儲存 */
+
+window.addEventListener(
+    "beforeunload",
+
+    event => {
+
+        if (dirty) {
+
+            event.preventDefault();
+
+            event.returnValue = "";
+
+        }
+
+    }
+);
+
+
+/* =====================================
+   PDF 列印
+===================================== */
+
+$("print").onclick = () => {
+
+    if (!validate()) {
+
+        alert("請先核對人員工時。");
+
+        return;
+
+    }
+
+    const overflow = [
+
+        ...document.querySelectorAll(".paper")
+
+    ].some(paper =>
+
+        paper.querySelector(".paper-content")
+            .getBoundingClientRect().bottom
+
+        >
+
+        paper.querySelector(".page-number")
+            .getBoundingClientRect().top - 8
+
+    );
+
+    if (overflow) {
+
+        alert(
+            "本月內容過長，已超過 A4 可印高度。" +
+            "請精簡或另附說明後再列印。"
+        );
+
+        return;
+
+    }
+
+    const oldTitle = document.title;
+
+    document.title =
+
+        "信友堂" +
+
+        activeYear + "年" +
+
+        activeMonth + "月工作月報";
+
+    window.print();
+
+    document.title = oldTitle;
+
+};
+
+
+/* 系統初始化：預設115年11月 */
+
+load(115, 11);
+
+</script>
+
+</body>
+</html>
