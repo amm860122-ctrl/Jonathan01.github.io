@@ -2,36 +2,34 @@
   await ebReady;
   const drive = window.teamDrive;
   const login = $('ebLogin'), actions = $('ebActions'), state = $('ebState');
-  let auth, busy = false;
+  const auto = $('ebAuto'), now = $('ebNow');
+  const preference = 'Jonathan01.eb07.auto';
+  let auth, busy = false, again = false, retryLogin = false;
+  const enabled = () => auth && localStorage.getItem(preference) === auth.url;
   const call = (action, body) => drive.request(auth, action, body);
-
-  async function run(job) {
-    if (busy) return alert('同步進行中。剛儲存的本機紀錄請稍後按補傳。');
-    busy = true;
-    const controls = $('ebDrive').querySelectorAll('button,input');
-    controls.forEach(el => el.disabled = true);
-    try {
-      if (auth && drive.cached()?.key !== auth.key) throw Error('請重新連線');
-      await job();
-    } catch (err) {
-      state.textContent = '同步未完成 · ' + err.message;
-    } finally {
-      controls.forEach(el => el.disabled = false);
-      busy = false;
-    }
+  function status(message, color = '#15516a') {
+    state.textContent = message;
+    state.style.color = color;
+  }
+  function controls() {
+    login.hidden = !!auth;
+    actions.hidden = !auth;
+    auto.textContent = enabled() ? '暫停自動同步' : '啟用自動同步';
+    for (const el of $('ebDrive').querySelectorAll('button,input')) el.disabled = busy;
   }
 
   // 使用既有的日誌 API，每次儲存一份獨立版本，索引可比對時間而不必下載照片。
   const tag = r => drive.marker + JSON.stringify([r.id,r.savedAt]);
   async function list(credentials) {
     const result = await drive.request(credentials,'list');
-    const latest = new Map();
+    const latest = new Map(), known = new Set();
     for (const row of result.rows.filter(drive.inspection)) {
+      known.add(row[3]);
       const [id,time] = JSON.parse(row[3].slice(drive.marker.length));
       if (!latest.has(id) || latest.get(id).time < time)
         latest.set(id,{time,version:row[0],tag:row[3]});
     }
-    return latest;
+    return {latest,known};
   }
 
   async function jpeg(src) {
@@ -60,46 +58,7 @@
     if (!(await call('save',{id,record})).saved) throw Error('未收到上傳確認');
   }
 
-  function upload(records) {
-    run(async () => {
-      state.textContent = '核對雲端版本…';
-      const cloud = await list(auth);
-      let sent = 0, skipped = 0, failed = 0, error = '';
-      for (const [i,r] of records.entries()) {
-        const remote = cloud.get(r.id);
-        if (remote?.time === r.savedAt) continue;
-        if (remote && remote.time > r.savedAt) { skipped++; continue; }
-        state.textContent = '上傳中 '+(i+1)+' / '+records.length;
-        try { await send(r); sent++; }
-        catch (e) { failed++; error = e.message; }
-      }
-      state.textContent = '已上傳 '+sent+' 筆，已同步 '+(records.length-sent-skipped-failed)+' 筆'
-        + (skipped ? '，雲端較新 '+skipped+' 筆，請下載' : '')
-        + (failed ? '，失敗 '+failed+' 筆，請補傳 · '+error : '');
-    });
-  }
-
-  async function receive() {
-    if (locked || !db || dirty || ed) throw Error('請先確認本機可儲存並完成編輯');
-    const base = data.records.slice();
-    const local = new Map(base.map(r=>[r.id,r]));
-    state.textContent = '檢查雲端紀錄…';
-    const cloud = await list(auth);
-    const pending = [...cloud].filter(([id,v])=>!local.has(id) || local.get(id).savedAt < v.time);
-    const updates = pending.filter(([id])=>local.has(id)).length;
-    if (!pending.length) {
-      state.textContent = '雲端 '+cloud.size+' 筆，沒有較新的紀錄';
-      return;
-    }
-    if (updates && !confirm('將以雲端較新版本更新 '+updates+' 筆同編號紀錄。若需保留本機版本請取消並先匯出備份。')) {
-      state.textContent = '已取消下載';
-      return;
-    }
-    const changed = () => dirty || ed || locked || base.length !== data.records.length ||
-      base.some((r,i)=>r !== data.records[i]);
-    let count = 0;
-    for (const [,v] of pending) {
-      state.textContent = '下載中 '+(++count)+' / '+pending.length;
+  async function readVersion(v) {
       const record = await call('read',{id:v.version});
       const r = JSON.parse(record.note);
       if (tag(r)!==v.tag || r.photos.length!==record.photos.length) throw Error('版本或照片不符');
@@ -107,38 +66,150 @@
       validBackup({...initData(),records:[r]});
       if (!/^[-a-zA-Z0-9_.]+$/.test(r.id) || !/^\d{4}-\d{2}-\d{2}$/.test(r.date) ||
           new Date(r.savedAt).toISOString()!==r.savedAt) throw Error('查驗紀錄格式錯誤');
-      local.set(r.id,r);
-    }
-    if (changed()) throw Error('本機資料已變更，請重新下載');
-    const old = data.records;
-    data.records = [...local.values()];
-    if (!await save()) { data.records = old; throw Error('請檢查裝置容量'); }
-    if (!dirty && !ed && local.has(draft.id)) draft = clone(local.get(draft.id));
-    render();
-    state.textContent = '已下載 '+count+' 筆，請查看下方「全部查驗紀錄」';
-    $('recordCount').scrollIntoView({block:'center'});
+      return r;
   }
 
-  $('ebGet').onclick = () => run(receive);
-  $('ebSend').onclick = () => {
-    if (!data.records.length) return alert('本機尚無已儲存的查驗紀錄');
-    if (confirm('分享本機 '+data.records.length+' 筆 EB07 查驗紀錄與壓縮照片給整個團隊？')) upload(data.records.slice());
+  async function reconcile({latest,known}) {
+    if (!db || locked) throw Error('本機資料庫未就緒');
+    const base = data.records.slice();
+    const local = new Map(base.map(r => [r.id,r]));
+    const hidden = new Map(data.hiddenVersions || []);
+    const pending = new Map(latest);
+    const failures = [];
+    let copies = 0, changed = false;
+    async function preserve(r) {
+      const copy = {...r,id:r.id+'-copy-'+Date.parse(r.savedAt),location:r.location+'（另存副本）'};
+      if (!latest.has(copy.id)) {
+        await send(copy);
+        local.set(copy.id,copy);
+        copies++;
+      }
+      changed = true;
+    }
+    for (const r of base) {
+      const remote = latest.get(r.id);
+      if (known.has(tag(r))) {
+        if (remote.time === r.savedAt) pending.delete(r.id);
+        continue;
+      }
+      try {
+        status('同步中 · 上傳 '+r.location);
+        if (remote && (!(r.previousVersions || []).includes(remote.time) || remote.time >= r.savedAt)) {
+          // 離線時兩端各自修改，另存本機分支後再取回雲端版本。
+          await preserve(r);
+        } else {
+          await send(r);
+          pending.delete(r.id);
+        }
+      } catch (err) {
+        pending.delete(r.id);
+        failures.push(err.message);
+      }
+    }
+    for (const [id,v] of pending) {
+      if (!local.has(id) && hidden.get(id) === v.time) continue;
+      if (dirty || ed || editingMap) {
+        status('待同步 · 完成編輯後再下載','#925400');
+        return;
+      }
+      try {
+        status('同步中 · 下載查驗紀錄與照片');
+        const incoming = await readVersion(v);
+        const current = local.get(id);
+        // 同時上傳的兩個分支都可能已在索引中，不能只按時間覆蓋。
+        if (current && known.has(tag(current)) && Array.isArray(incoming.previousVersions)
+            && !incoming.previousVersions.includes(current.savedAt)) await preserve(current);
+        local.set(id,incoming);
+        changed = true;
+      } catch (err) { failures.push(err.message); }
+    }
+    if (changed) {
+      if (dirty || ed || editingMap || locked || base.length !== data.records.length ||
+          base.some((r,i)=>r !== data.records[i])) {
+        status('本機編輯中 · 稍後重試','#925400');
+        return;
+      }
+      const old = data.records;
+      data.records = [...local.values()];
+      if (!await save()) {
+        data.records = old;
+        throw Error('請檢查本機容量');
+      }
+      if (!dirty && !ed && !editingMap) {
+        if (local.has(draft.id)) draft = clone(local.get(draft.id));
+        render();
+      }
+    }
+    if (failures.length) throw Error(failures.length+' 筆未完成 · '+failures[0]);
+    status('已同步 · 本機 '+data.records.length+' 筆 · '+new Date().toLocaleTimeString('zh-TW')
+      +(copies ? ' · 修改衝突，已保留 '+copies+' 筆副本' : '')+(enabled()?'':' · 自動同步已暫停'),'#126641');
+  }
+
+  async function run(credentials, persist, automatic = false) {
+    if (busy) { again = true; return; }
+    busy = true;
+    controls();
+    try {
+      if (!navigator.onLine) throw Error('離線，已儲存的紀錄留在本機');
+      if (!credentials && (drive.cached()?.key !== auth.key || drive.cached()?.url !== auth.url)) {
+        auth = null;
+        throw Error('請重新連線');
+      }
+      status('同步中 · 核對雲端版本');
+      const cloud = await list(credentials || auth);
+      if (credentials && automatic && drive.cached()?.key !== credentials.key)
+        throw Error('請重新連線');
+      if (credentials) {
+        if (!automatic) drive.remember(credentials,persist);
+        auth = credentials;
+        retryLogin = false;
+      }
+      if (credentials && !enabled()) {
+        status('已連線 · 雲端 '+cloud.latest.size+' 筆，請啟用自動同步');
+        return;
+      }
+      await reconcile(cloud);
+    } catch (err) {
+      status('尚未同步 · '+err.message,'#a52d28');
+    } finally {
+      busy = false;
+      controls();
+      if (again) { again = false; setTimeout(trigger,300); }
+    }
+  }
+  function trigger() {
+    if (enabled()) run();
+    else if (!auth && retryLogin && drive.cached()) run(drive.cached(),false,true);
+  }
+  auto.onclick = () => {
+    if (enabled()) {
+      localStorage.removeItem(preference);
+      controls();
+      status('已暫停自動同步 · 僅儲存在本機');
+    } else if (confirm('本裝置將自動分享所有 EB07 紀錄和照片給此團隊，並下載團隊資料。確定啟用？')) {
+      localStorage.setItem(preference,auth.url);
+      trigger();
+    }
   };
-  window.ebUpload = r => { if (auth) upload([r]); };
+  now.onclick = () => {
+    if (enabled() || confirm('立即與團隊雙向同步所有 EB07 查驗紀錄與照片？')) run();
+  };
   $('ebOut').onclick = () => {
     drive.clear();
     auth = null;
-    actions.hidden = true;
-    login.hidden = false;
-    state.textContent = '已中斷 · 本機模式';
+    retryLogin = false;
+    controls();
+    status('已中斷 · 本機模式');
   };
-  drive.prepare(login,(credentials,persist,automatic) => run(async () => {
-    state.textContent = '連線中…';
-    const cloud = await list(credentials);
-    if (!automatic) drive.remember(credentials,persist);
-    auth = credentials;
-    login.hidden = true;
-    actions.hidden = false;
-    state.textContent = '已連線 · 雲端 '+cloud.size+' 筆，本機 '+data.records.length+' 筆';
-  }));
+  window.ebUpload = trigger;
+  window.addEventListener('online',trigger);
+  window.addEventListener('offline',()=> {
+    if (enabled()) status('離線 · 恢復連線後自動重試','#925400');
+  });
+  document.addEventListener('visibilitychange',()=>{ if (!document.hidden) trigger(); });
+  setInterval(()=>{ if (!document.hidden && !busy) trigger(); },60000);
+  drive.prepare(login,(credentials,persist,automatic) => {
+    retryLogin = !!automatic;
+    run(credentials,persist,automatic);
+  });
 })();
