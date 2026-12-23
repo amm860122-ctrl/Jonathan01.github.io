@@ -15,18 +15,7 @@
   toggle.onclick = () => expand($('#team-body').hidden);
   $('#team-new').onclick = () => document.querySelector('.quick-actions button.green').click();
 
-  async function request(auth, action, data = {}) {
-    const response = await fetch(auth.url, {
-      method:'POST', credentials:'omit', referrerPolicy:'no-referrer',
-      body:JSON.stringify({action, key:auth.key, ...data}),
-      signal:AbortSignal.timeout(90000)
-    });
-    if (!response.ok) throw Error('無法連線，請核對部署網址及存取權');
-    const result = await response.json();
-    if (result.error) throw Error(result.error);
-    return result;
-  }
-
+  const {request} = teamDrive;
   async function run(message, job, failure = '操作失敗') {
     if (busy) {
       alert('團隊連線忙碌中，若已存入本機，請稍後補傳。');
@@ -76,27 +65,22 @@
   dialog.onclose = () => $('article').replaceChildren();
 
   async function refresh(auth) {
-    rows = (await request(auth,'list')).rows;
+    rows = (await request(auth,'list')).rows.filter(row => !teamDrive.inspection(row));
     render();
   }
-  login.onsubmit = event => {
-    event.preventDefault();
-    const url = login.elements[0].value.trim();
-    if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url)) {
-      status.textContent = '請輸入團隊提供的 Apps Script /exec 網址';
-      return;
-    }
-    const auth = {url,key:login.elements[1].value.trim()};
-    login.elements[1].value = '';
+  teamDrive.prepare(login, (auth,persist,automatic) => {
     run('連線中…', async () => {
       await refresh(auth);
+      if (!automatic) teamDrive.remember(auth,persist);
       session = auth;
       login.hidden = true;
       $('#team-view').hidden = false;
+      expand(!automatic);
     },'連線失敗，仍為本機模式');
-  };
+  });
   $('#team-refresh').onclick = () => run('更新中…', () => refresh(session));
   $('#team-out').onclick = () => {
+    teamDrive.clear();
     session = null;
     rows = [];
     search.value = '';

@@ -29,6 +29,21 @@
 </style></head><body>
 <header><h1>EB07 V4.2｜B2F 配筋現場查驗</h1><nav><a href="index.html">首頁</a><a href="施工抽查/inspection.html">施工抽查</a></nav></header>
 <main id="app">
+<section id="ebDrive" style="padding:14px;background:#e6f6f4;border-radius:12px;margin-bottom:12px">
+  <div class="row between"><strong>EB07 團隊同步</strong><span role="status" id="ebState">本機模式</span></div>
+  <form id="ebLogin" style="margin-top:8px">
+    <label>團隊 Apps Script 網址<input type="url" required placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <label>個人通行碼<input required type="password" autocomplete="off"></label>
+    <button class="primary">快速連線</button>
+  </form>
+  <div id="ebActions" hidden>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" id="ebGet">下載雲端紀錄</button><button id="ebSend">補傳本機紀錄</button>
+      <button id="ebOut">中斷並忘記通行碼</button>
+    </div>
+    <small>首次使用請在原電腦補傳，手機按下載。連線後儲存會自動上傳。下載至本機的資料在登出後仍會保留，刪除只影響本機。</small>
+  </div>
+</section>
 <div class="row between"><div><h2>信友堂工程　B2F</h2><p class="muted">選擇圖面 → 校核預填標準 → 填寫實際情形及照片 → A4 報表</p></div><div class="actions"><span id="saveStatus" class="muted">載入中…</span><button id="export">匯出備份</button><button id="import">匯入備份</button><input hidden id="importFile" type="file" accept=".json,application/json"></div></div>
 <section class="panel inspector-setting" aria-label="查驗人員預設設定"><div class="row between"><div><h3>查驗人員設定</h3><p class="muted">儲存後，新建立的查驗紀錄會自動帶入；已儲存的舊紀錄不會變更。</p></div><div class="actions"><input id="defaultInspector" type="text" maxlength="80" placeholder="輸入預設查驗人員姓名" aria-label="預設查驗人員"><button id="saveInspector" class="primary">儲存預設姓名</button><button id="clearInspector">清除</button></div></div></section>
 <div id="tabs" class="tabs"></div>
@@ -219,7 +234,7 @@ function imageOK(s){return typeof s==='string'&&/^data:image\/(jpeg|png|webp|gif
 function readPhoto(f){return new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=()=>reject(fr.error);fr.readAsDataURL(f)})}
 async function addPhotos(files){const target=draft;for(let f of files){if(f.size>18*1024*1024){alert('照片超過18MB：'+f.name);continue}try{let src=await readPhoto(f);if(draft!==target)return;if(!imageOK(src)){alert('請使用 JPG、PNG、WebP 或 GIF');continue}target.photos.push({data:src,caption:''});dirty=true}catch(e){alert('讀取照片失敗')}}if(draft===target)renderPanel()}
 function validateRecord(r){if(!r.date||!r.inspector.trim()||!r.location.trim())return '請填日期、查驗人員及實際查驗位置。';if(!r.rows.some(x=>x.actual.trim())&&!r.notes.trim()&&!r.photos.length)return '至少填寫一項實際情形、備註或照片。';for(const x of r.rows){if(x.result==='合格'&&(!r.confirmed||x.needsReview||!x.standard.trim()||!x.actual.trim()||/未(獨立|單獨|標示|提供|設定)/.test(x.standard)))return x.label+'：標準與實測值均須人工核對才能判合格。';if(['缺失','不適用'].includes(x.result)&&!x.actual.trim())return x.label+'：請於實際情形欄填寫缺失或不適用原因。'}return ''}
-async function storeRecord(){let err=validateRecord(draft);if(err){alert(err);return false}draft.savedAt=new Date().toISOString();let i=data.records.findIndex(r=>r.id===draft.id);if(i>=0)data.records[i]=clone(draft);else data.records.push(clone(draft));dirty=false;const ok=await save();if(!ok)dirty=true;render();return ok}
+async function storeRecord(){let err=validateRecord(draft);if(err){alert(err);return false}draft.savedAt=new Date().toISOString();let i=data.records.findIndex(r=>r.id===draft.id);if(i>=0)data.records[i]=clone(draft);else data.records.push(clone(draft));dirty=false;const ok=await save();if(!ok)dirty=true;else window.ebUpload?.(clone(draft));render();return ok}
 $('record').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.removePhoto!==undefined){draft.photos.splice(+d.removePhoto,1);dirty=true;renderPanel();return}switch(b.id){case 'cameraBtn':$('camera').click();break;case 'photoBtn':$('photoFile').click();break;case 'saveRecord':await storeRecord();break;case 'setInspectorFromRecord':if(!draft.inspector.trim()){alert('請先填寫本人或欲設為預設的姓名');return}await setDefaultInspector(draft.inspector);break;case 'returnAllRecords':$('allRecordsSection').scrollIntoView({behavior:'smooth',block:'start'});break;case 'oneReport':if(await storeRecord())report([clone(draft)]);break}};
 $('newRecord').onclick=()=>{if(!point())return;if(canLeave()){ed=null;draft=fresh();dirty=false;renderPanel()}};
 $('history').onclick=handleRecordAction;
@@ -235,5 +250,5 @@ const isStr=x=>typeof x==='string',coordinate=x=>x===null||(Number.isFinite(x)&&
 function validBackup(s){if(!s||s.version!==4||!s.standards||!s.points||!Array.isArray(s.records))throw Error('非 EB07 V4 備份格式');const row=x=>x&&isStr(x.label)&&isStr(x.standard)&&typeof x.needsReview==='boolean';for(const [k,ps] of Object.entries(s.points)){if(!groupKeys.includes(k)||!Array.isArray(ps)||!ps.every(p=>p&&isStr(p.id)&&isStr(p.name)&&coordinate(p.x)&&coordinate(p.y))||new Set(ps.map(p=>p.id)).size!==ps.length)throw Error('圖釘資料錯誤')};for(const [k,v] of Object.entries(s.standards)){if(!groupKeys.includes(k.split('|')[0])||!v||!isStr(v.source)||!isStr(v.note)||typeof v.confirmed!=='boolean'||!Array.isArray(v.rows)||!v.rows.every(row))throw Error('標準資料錯誤')};for(const r of s.records){if(!r||!groupKeys.includes(r.group)||!['id','pointId','pointName','date','inspector','location','notes','source','standardNote','savedAt'].every(k=>isStr(r[k]))||typeof r.confirmed!=='boolean'||!coordinate(r.x)||!coordinate(r.y)||!Array.isArray(r.rows)||!r.rows.every(x=>row(x)&&isStr(x.actual)&&outcomes.includes(x.result))||!Array.isArray(r.photos)||!r.photos.every(p=>p&&isStr(p.caption)&&imageOK(p.data)))throw Error('查驗紀錄錯誤')};if(new Set(s.records.map(r=>r.id)).size!==s.records.length)throw Error('紀錄編號重複');if(s.settings!==undefined&&(!s.settings||!isStr(s.settings.defaultInspector)))throw Error('查驗人員設定格式錯誤');s.settings={...(s.settings||{}),defaultInspector:(s.settings?.defaultInspector||'').trim().slice(0,80)};return s}
 $('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{const imported=validBackup(JSON.parse(await f.text()));if(confirm('將取代 V4 目前資料，請先備份。確定匯入？')){data=imported;locked=false;selected=points()[0]?.id||'';draft=fresh();ed=null;dirty=false;syncInspectorSetting();await save();render()}}catch(err){alert('匯入失敗：'+err.message)}finally{e.target.value=''}};
 async function init(){try{db=await openDB();const stored=await readDB();if(stored)data=validBackup(stored);savedMessage('本機資料已載入')}catch(e){locked=true;savedMessage('本機資料庫無法讀取，不覆寫原資料，請匯出或匯入有效備份',true)}selected=points()[0]?.id||'';draft=fresh();syncInspectorSetting();render()}
-init();
-</script></body></html>
+const ebReady=init();
+</script><script src="drive.js"></script><script src="eb-drive.js"></script></body></html>
