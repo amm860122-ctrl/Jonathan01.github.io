@@ -1,0 +1,622 @@
+
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>施工抽查 V2.0</title>
+
+    <style>
+
+        /* 1. 基本網頁設定 */
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #f2f5f8;
+            color: #293e50;
+            font-family: "Microsoft JhengHei", Arial, sans-serif;
+        }
+
+        header {
+            background: #293e50;
+            color: white;
+            text-align: center;
+            padding: 24px;
+        }
+
+        header h1 {
+            margin: 0 0 10px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 0 12px;
+        }
+
+        main {
+            max-width: 1200px;
+            margin: auto;
+            padding: 20px;
+        }
+
+        /* 2. 統計資訊 */
+
+        .statistics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #d5dfea;
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .stat-label {
+            color: #687887;
+            font-size: 14px;
+        }
+
+        .stat-number {
+            font-size: 30px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        /* 3. 快速分類 */
+
+        .filter-box {
+            background: white;
+            border: 1px solid #d5dfea;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .filter-box h3 {
+            text-align: center;
+            margin: 0 0 16px;
+            font-size: 17px;
+        }
+
+        .category-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .filter-button {
+            background: white;
+            color: #293e50;
+            border: 1px solid #c5d3e0;
+            border-radius: 8px;
+            padding: 15px 5px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .filter-button:first-child {
+            grid-column: 1 / -1;
+        }
+
+        .filter-button:hover {
+            background: #e6edf4;
+        }
+
+        .filter-button.active {
+            background: #293e50;
+            color: white;
+        }
+
+        /* 4. 搜尋欄 */
+
+        .search-box {
+            margin: 20px 0;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #c5d3e0;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+
+        .section-title {
+            text-align: center;
+            margin: 25px 0;
+            font-size: 24px;
+        }
+
+        /* 5. 抽查項目卡片 */
+
+        .inspection-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .inspection-card {
+            display: block;
+            background: white;
+            border: 1px solid #d5dfea;
+            border-radius: 12px;
+            padding: 20px;
+            color: #293e50;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .inspection-card[aria-disabled] { opacity: .7; cursor: default; }
+
+        a.inspection-card:hover {
+            transform: translateY(-3px);
+            border-color: #293e50;
+            box-shadow: 0 5px 15px #00000012;
+        }
+
+        .card-top {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #eaf0f5;
+            border-radius: 10px;
+            font-size: 24px;
+        }
+
+        .card-code {
+            font-size: 19px;
+            font-weight: bold;
+        }
+
+        .card-arrow {
+            margin-left: auto;
+            font-size: 22px;
+            color: #8796a5;
+        }
+
+        .card-name {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 18px 0 8px;
+        }
+
+        .card-category {
+            color: #687887;
+            font-size: 14px;
+        }
+
+        .card-bottom {
+            margin-top: 16px;
+            padding-top: 12px;
+            border-top: 1px solid #e0e6ec;
+            font-size: 14px;
+        }
+
+        .empty-message {
+            grid-column: 1 / -1;
+            background: white;
+            text-align: center;
+            padding: 40px;
+            border-radius: 10px;
+            color: #888;
+        }
+
+        /* 6. 手機版排版 */
+
+        @media (max-width: 800px) {
+
+            .inspection-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .category-buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+        }
+
+        @media (max-width: 480px) {
+
+            main {
+                padding: 10px;
+            }
+
+            .inspection-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-card {
+                padding: 10px;
+            }
+
+            .stat-number {
+                font-size: 24px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+
+        <h1>施工抽查</h1>
+
+        <nav>
+            <a href="../index.html">首頁</a>
+            <a href="inspection.html" aria-current="page">施工抽查</a>
+        </nav>
+
+    </header>
+
+    <main>
+
+        <!-- 統計資訊 -->
+
+        <div class="statistics">
+
+            <div class="stat-card">
+                <div class="stat-label">抽查項目</div>
+                <div class="stat-number" id="totalCount">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">工程分類</div>
+                <div class="stat-number" id="categoryCount">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-label">待辦項目</div>
+                <div class="stat-number" id="pendingCount">0</div>
+            </div>
+
+        </div>
+
+        <!-- 快速分類 -->
+
+        <section class="filter-box">
+
+            <h3>抽查項目快速分類</h3>
+
+            <div class="category-buttons"
+                 id="categoryButtons">
+            </div>
+
+        </section>
+
+        <!-- 搜尋 -->
+
+        <div class="search-box">
+
+            <input type="search"
+                   id="searchInput"
+                   placeholder="搜尋抽查編號、施工項目">
+
+        </div>
+
+        <h2 class="section-title">
+            施工抽查項目列表
+        </h2>
+
+        <!-- 自動產生抽查卡片 -->
+
+        <div class="inspection-grid"
+             id="inspectionList">
+        </div>
+
+    </main>
+
+    <script>
+
+        /* ========================
+           7. 施工抽查項目資料
+           未來新增項目只需修改這裡
+        ======================== */
+
+        const inspections = [
+            {
+                code: "EB01",
+                name: "統計抽查表",
+                category: "安全管理",
+                icon: "🦺",
+                link: null
+            },
+
+            {
+                code: "EB02",
+                name: "職業安全衛生抽查",
+                category: "安全管理",
+                icon: "🦺",
+                link: null
+            },
+
+            {
+                code: "EB03",
+                name: "開挖作業抽查",
+                category: "土建工程",
+                icon: "🚜",
+                link: null
+            },
+
+            {
+                code: "EB04",
+                name: "安全支撐作業抽查",
+                category: "安全管理",
+                icon: "🏗️",
+                link: null
+            },
+
+            {
+                code: "EB05",
+                name: "安全觀測抽查",
+                category: "安全管理",
+                icon: "📐",
+                link: null
+            },
+
+            {
+                code: "EB06",
+                name: "接地工程",
+                category: "機電工程",
+                icon: "⚡",
+                link: null
+            },
+
+            {
+                code: "EB07",
+                name: "鋼筋抽查",
+                category: "土建工程",
+                icon: "🔩",
+                link: "../EB07.html"
+            },
+
+            {
+                code: "EB08",
+                name: "基礎版工程",
+                category: "土建工程",
+                icon: "🧱",
+                link: null
+            },
+
+            {
+                code: "EB09",
+                name: "模板抽查",
+                category: "土建工程",
+                icon: "📏",
+                link: null
+            },
+
+            {
+                code: "EB10",
+                name: "混凝土工程",
+                category: "土建工程",
+                icon: "🏢",
+                link: null
+            },
+
+            {
+                code: "EB11",
+                name: "待辦",
+                category: "待辦事項",
+                icon: "📋",
+                link: null
+            }
+
+        ];
+
+
+        /* 8. 分類設定 */
+
+        let selectedCategory = "全部項目";
+
+        const categories = [
+            "全部項目",
+            "安全管理",
+            "土建工程",
+            "機電工程",
+            "待辦事項"
+        ];
+
+
+        /* 9. 自動統計 */
+
+        function renderStatistics() {
+
+            document.getElementById("totalCount")
+                .textContent = inspections.length;
+
+            const engineeringCategories = new Set(
+                inspections
+                    .filter(item =>
+                        item.category !== "待辦事項"
+                    )
+                    .map(item => item.category)
+            );
+
+            document.getElementById("categoryCount")
+                .textContent = engineeringCategories.size;
+
+            document.getElementById("pendingCount")
+                .textContent = inspections.filter(item =>
+                    item.category === "待辦事項"
+                ).length;
+
+        }
+
+
+        /* 10. 產生快速分類按鈕 */
+
+        function renderCategories() {
+
+            const container =
+                document.getElementById("categoryButtons");
+
+            container.innerHTML = "";
+
+            categories.forEach(category => {
+
+                const count = inspections.filter(item =>
+                    category === "全部項目" ||
+                    item.category === category
+                ).length;
+
+                const button =
+                    document.createElement("button");
+
+                button.className = "filter-button";
+
+                if (selectedCategory === category) {
+                    button.classList.add("active");
+                }
+
+                button.textContent =
+                    `${category}（${count}）`;
+
+                button.onclick = function () {
+
+                    selectedCategory = category;
+
+                    renderCategories();
+                    renderInspections();
+
+                };
+
+                container.appendChild(button);
+
+            });
+
+        }
+
+
+        /* 11. 自動產生抽查項目卡片 */
+
+        function renderInspections() {
+
+            const container =
+                document.getElementById("inspectionList");
+
+            const keyword =
+                document.getElementById("searchInput")
+                .value.trim().toLowerCase();
+
+            const filtered = inspections.filter(item => {
+
+                const matchCategory =
+                    selectedCategory === "全部項目" ||
+                    item.category === selectedCategory;
+
+                const content = [
+                    item.code,
+                    item.name,
+                    item.category
+                ].join(" ").toLowerCase();
+
+                return matchCategory &&
+                       content.includes(keyword);
+
+            });
+
+            container.innerHTML = "";
+
+            if (filtered.length === 0) {
+
+                container.innerHTML = `
+                    <div class="empty-message">
+                        查無符合的抽查項目
+                    </div>
+                `;
+
+                return;
+
+            }
+
+            filtered.forEach(item => {
+
+                const card =
+                    document.createElement(item.link ? "a" : "div");
+
+                card.className = "inspection-card";
+
+                if (item.link) {
+                    card.href = item.link;
+                    card.style.order = "-1";
+                } else {
+                    card.setAttribute("aria-disabled", "true");
+                }
+
+                card.innerHTML = `
+
+                    <div class="card-top">
+
+                        <div class="card-icon">
+                            ${item.icon}
+                        </div>
+
+                        <div class="card-code">
+                            ${item.code}
+                        </div>
+
+                        <div class="card-arrow">
+                            ›
+                        </div>
+
+                    </div>
+
+                    <div class="card-name">
+                        ${item.name}
+                    </div>
+
+                    <div class="card-category">
+                        ${item.category}
+                    </div>
+
+                    <div class="card-bottom">
+                        ${item.link ? "查看抽查紀錄 →" : "尚未上線"}
+                    </div>
+
+                `;
+
+                container.appendChild(card);
+
+            });
+
+        }
+
+
+        /* 12. 網頁啟動 */
+
+        document.getElementById("searchInput")
+            .addEventListener("input", renderInspections);
+
+        renderStatistics();
+        renderCategories();
+        renderInspections();
+
+    </script>
+
+</body>
+
+</html>

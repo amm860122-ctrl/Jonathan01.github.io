@@ -27,7 +27,7 @@
 @media screen and (max-width:760px){.record-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.record-filters .filter-text{grid-column:span 1}.record-item-head{grid-template-columns:1fr}.record-item-actions{justify-content:flex-start}.inspector-setting .actions{width:100%}.inspector-setting input{flex:1;min-width:120px}.inspector-field{align-items:end}}
 @media screen and (max-width:450px){.record-filters .filter-text{grid-column:1/-1}.record-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.inspector-setting input{width:100%;flex-basis:100%}.record-item-actions button{font-size:12px}.record-item{padding:10px}}
 </style></head><body>
-<header><h1>EB07 V4.2｜B2F 配筋現場查驗</h1><nav><a href="../index.html">首頁</a><a href="EB07_plan.html">區域查驗</a><a href="EB07_field.html">舊版查驗</a></nav></header>
+<header><h1>EB07 V4.2｜B2F 配筋現場查驗</h1><nav><a href="index.html">首頁</a><a href="施工抽查/inspection.html">施工抽查</a></nav></header>
 <main id="app">
 <div class="row between"><div><h2>信友堂工程　B2F</h2><p class="muted">選擇圖面 → 校核預填標準 → 填寫實際情形及照片 → A4 報表</p></div><div class="actions"><span id="saveStatus" class="muted">載入中…</span><button id="export">匯出備份</button><button id="import">匯入備份</button><input hidden id="importFile" type="file" accept=".json,application/json"></div></div>
 <section class="panel inspector-setting" aria-label="查驗人員預設設定"><div class="row between"><div><h3>查驗人員設定</h3><p class="muted">儲存後，新建立的查驗紀錄會自動帶入；已儲存的舊紀錄不會變更。</p></div><div class="actions"><input id="defaultInspector" type="text" maxlength="80" placeholder="輸入預設查驗人員姓名" aria-label="預設查驗人員"><button id="saveInspector" class="primary">儲存預設姓名</button><button id="clearInspector">清除</button></div></div></section>
