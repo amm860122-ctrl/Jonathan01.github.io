@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>啟用團隊日誌｜監造管理平台</title>
+<style>
+body{max-width:720px;margin:auto;padding:32px 20px;color:#173c50;font:17px/1.8 system-ui;background:#f4f8fa}a,button{color:#006761}li{margin-bottom:18px}textarea{width:100%;height:160px}button{padding:10px;font:inherit;border-radius:10px;border:1px solid;background:white;cursor:pointer}
+</style>
+<a href="../index.html">← 回專案總覽</a>
+<h1>啟用團隊工程日誌</h1>
+<p>由雲端硬碟擁有者設定一次。同事只需要團隊網址和各自的通行碼。請先確認工程資料允許存放於個人帳號。</p>
+<ol>
+<li>使用你的 Google 帳號開啟 <a href="https://script.google.com/home" target="_blank" rel="noopener">Apps Script</a>，新增私人專案。檢查下方程式碼，取代預設 Code.gs 並儲存。
+<p><button disabled id="copy">複製程式碼</button>　<a href="Code.gs" download>下載 Code.gs</a></p>
+<textarea readonly aria-label="Apps Script 程式碼"></textarea></li>
+<li>選擇 <b>setup</b>，按「執行」，確認授權範圍後授權。程式會建立私人資料夾、索引試算表，並在執行記錄顯示你的專屬通行碼。請保存在密碼管理器。</li>
+<li>每位同事各執行一次 <b>addMember</b>，私下交付不同的通行碼。記下對應的成員編號。停權時在「專案設定 → 指令碼屬性」移除對應的 member. 屬性。請勿分享專案、執行記錄或原始資料夾。</li>
+<li>選「部署 → 新增部署 → 網頁應用程式」，執行身分選「我」，存取權選「所有人」（含匿名）。複製 /exec 結尾的網址給同事。此端點對外開放，程式會逐次核對通行碼。若組織規定禁止匿名端點，請勿部署。</li>
+<li>首頁按「連接 Google Drive」，填入已核對的團隊網址和自己的通行碼。請先新增一筆無敏感資料的測試日誌及照片，確認 Drive 出現 JPG，並在第二台裝置連線查看。舊紀錄請回原電腦、原瀏覽器及原網站按「補傳本機日誌」。</li>
+</ol>
+<h2>分享範圍與限制</h2>
+<p>每位持碼者都能讀取全部共用日誌與照片、寫入新版本，消耗你的容量及 Apps Script 配額。通行碼等同鑰匙，僅輸入於可信任的網站與部署。停權無法收回已下載的副本。中斷連線後本機紀錄依然存在，請在私人裝置使用。</p>
+<p>只有連線期間首頁新增的工程日誌自動上傳。重新整理網頁或離開後須重新連線。其他人的紀錄請按「重新整理」讀取，雲端紀錄在團隊區查看。此功能不會同步會議、報表、舊版手動上傳區或刪除操作。每筆上限 20 張且編碼後合計 12 MB，較大批次請分開新增。請另存原圖。</p>
+<script>
+const button=document.querySelector('button'), code=document.querySelector('textarea');
+fetch('Code.gs').then(r=>{if(!r.ok)throw Error();return r.text()}).then(t=>{
+ code.value=t;button.disabled=false;
+}).catch(()=>code.value='請使用下載連結取得程式碼');
+button.onclick=async()=>{
+ try{await navigator.clipboard.writeText(code.value);button.textContent='已複製'}
+ catch{code.select();button.textContent='請手動複製選取內容'}
+};
+</script>
+</html>

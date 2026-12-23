@@ -1,0 +1,32 @@
+:root { --blue:#116e76; --background:#eff4f6; --navy:#142e42 }
+.dashboard .card {border-radius:16px;box-shadow:0 4px 16px #18324809}
+.sidebar nav a.active {background:#086a70;color:white}
+.dashboard .card-header h2 {color:#173c50;letter-spacing:.04em}
+#team {background:white;border-radius:16px;overflow:hidden;min-width:0;box-shadow:0 5px 18px #132e4212}
+#team [hidden] {display:none}
+.team-bar,.team-tools,#team-login {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.team-bar {background:linear-gradient(115deg,#142f48,#096769);padding:22px;color:white}
+.team-bar div {flex:1 1 260px;overflow-wrap:anywhere}
+.team-bar small {color:#9fe7dc;letter-spacing:.1em}
+.team-bar h2 {margin:6px 0;font-size:21px}
+#team-status {font-size:14px}
+#team button,#team input {font:inherit;min-height:44px;border:1px solid #ccdce1;border-radius:10px;padding:10px 14px;max-width:100%}
+#team button {cursor:pointer;background:#eef6f7;color:#194859;font-weight:bold}
+#team button:hover {background:#d3eeee}
+#team button:disabled {opacity:.6;cursor:wait}
+#team #team-new {background:#a0f0d7;border-color:transparent;color:#093937}
+#team-body {padding:18px}
+#team-login {align-items:end}
+#team-login label,.team-tools input {flex:1 1 210px}
+#team-login input {display:block;width:100%;margin-top:6px}
+#team-login a {color:#096769;padding:12px}
+#team-list {display:grid;gap:6px;max-height:360px;overflow:auto}
+#team-list button {text-align:left;overflow-wrap:anywhere;background:white}
+#team-list button:hover {background:#edfafa}
+#team-detail {margin:auto;width:min(92vw,760px);max-height:85dvh;border:none;border-radius:16px;color:#173c50}
+#team-detail::backdrop {background:#112333aa}
+#team-detail article {white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}
+#team-detail img {display:block;width:100%;margin-top:12px;border-radius:8px}
+#team-detail form {position:sticky;top:0;text-align:right}
+@media(max-width:600px){.team-bar,#team-body{padding:14px}.team-bar button,.team-tools button{flex:auto}.dashboard{grid-template-columns:minmax(0,1fr)}}
+@media print {#team{display:none}}

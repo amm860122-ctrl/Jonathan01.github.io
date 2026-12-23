@@ -831,6 +831,8 @@ button:hover {
 }
 
 </style>
+<link rel="stylesheet" href="team.css">
+<script defer src="team.js"></script>
 </head>
 
 <body>
@@ -948,6 +950,34 @@ button:hover {
 
 
 <main class="dashboard">
+<section id="team">
+  <div class="team-bar">
+    <div><small>信友堂新建工程　/　團隊協作</small>
+      <h2>工程日誌與照片</h2><span id="team-status" role="status">本機模式 · 僅此瀏覽器可見</span>
+    </div>
+    <button id="team-new">＋ 新增日誌與照片</button>
+    <button id="team-toggle" aria-expanded="false" aria-controls="team-body">連接 Google Drive</button>
+  </div>
+  <div id="team-body" hidden>
+    <form id="team-login">
+      <label>團隊 Apps Script 網址<input type="url" required placeholder="https://script.google.com/macros/s/…/exec"></label>
+      <label>個人通行碼<input type="password" autocomplete="off" required></label>
+      <button>連線</button>
+      <a href="google/setup.html" target="_blank" rel="noopener">首次設定教學 ↗</a>
+    </form>
+    <div id="team-view" hidden>
+      <div class="team-tools">
+        <input type="search" aria-label="搜尋雲端紀錄" placeholder="搜尋日期、項目、位置或成員">
+        <button id="team-refresh">重新整理</button>
+        <button id="team-upload">補傳本機日誌</button>
+        <button id="team-out">中斷連線</button>
+      </div>
+      <p>連線期間從首頁新增的日誌會自動上傳。其他頁面的日誌請按補傳。修改會建立新版本，本機刪除不影響雲端。</p>
+      <div id="team-list"></div>
+    </div>
+  </div>
+  <dialog id="team-detail"><form method="dialog"><button>關閉</button></form><article></article></dialog>
+</section>
 
 
 <!-- =====================================
@@ -1550,7 +1580,7 @@ button:hover {
 
     <div class="photo-upload">
 
-        <h3>手動上傳照片</h3>
+        <h3>手動上傳照片（僅本機，團隊共用請用上方「新增日誌與照片」）</h3>
 
         <input type="file"
                id="upload"

@@ -71,6 +71,8 @@
     }
 
 
+    window.readTeamJournals = readAll;
+
     function today() {
 
         const d = new Date();
@@ -625,6 +627,11 @@
             await write([record]);
 
             dialog.close();
+
+            if (window.teamJournal?.connected()) {
+                await window.teamJournal.upload(record);
+                return;
+            }
 
             if (diaryPage) {
 
