@@ -1,8 +1,11 @@
 window.teamDrive = (() => {
   const slot = 'Jonathan01.drive.v1';
   const endpoint = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
-  const marker = 'EB07:v4:';
-  const inspection = row => row[2] === 'EB07 鋼筋抽查' && row[3].startsWith(marker);
+  const sleeves = document.documentElement.dataset.module === 'sleeves';
+  const marker = sleeves ? 'B3F-MEP:v4:' : 'EB07:v4:';
+  const item = sleeves ? 'B3F 機電套管' : 'EB07 鋼筋抽查';
+  const inspection = row => (row[2] === 'EB07 鋼筋抽查' && row[3].startsWith('EB07:v4:')) ||
+    (row[2] === 'B3F 機電套管' && row[3].startsWith('B3F-MEP:v4:'));
   function cached() {
     try {
       const saved = JSON.parse(sessionStorage.getItem(slot) || localStorage.getItem(slot));
@@ -59,5 +62,5 @@ window.teamDrive = (() => {
   window.addEventListener('storage', e => {
     if (e.key === slot && !e.newValue) sessionStorage.removeItem(slot);
   });
-  return {request,prepare,remember,clear,cached,inspection,marker};
+  return {request,prepare,remember,clear,cached,inspection,marker,item,sleeves};
 })();

@@ -3,7 +3,7 @@
   const drive = window.teamDrive;
   const login = $('ebLogin'), actions = $('ebActions'), state = $('ebState');
   const auto = $('ebAuto'), now = $('ebNow');
-  const preference = 'Jonathan01.eb07.auto';
+  const preference = drive.sleeves ? 'Jonathan01.b3f.auto' : 'Jonathan01.eb07.auto';
   let auth, busy = false, again = false, retryLogin = false;
   const enabled = () => auth && localStorage.getItem(preference) === auth.url;
   const call = (action, body) => drive.request(auth, action, body);
@@ -24,6 +24,7 @@
     const result = await drive.request(credentials,'list');
     const latest = new Map(), known = new Set();
     for (const row of result.rows.filter(drive.inspection)) {
+      if (!row[3].startsWith(drive.marker)) continue;
       known.add(row[3]);
       const [id,time] = JSON.parse(row[3].slice(drive.marker.length));
       if (!latest.has(id) || latest.get(id).time < time)
@@ -50,7 +51,7 @@
   async function send(r) {
     const note = JSON.stringify({...r,photos:r.photos.map(({caption}) => ({caption}))});
     if (note.length > 10000 || r.photos.length > 20) throw Error('單筆資料過大，請分筆儲存');
-    const record = {item:'EB07 鋼筋抽查',date:r.date,location:tag(r),note,photos:[]};
+    const record = {item:drive.item || 'EB07 鋼筋抽查',date:r.date,location:tag(r),note,photos:[]};
     for (const ph of r.photos) record.photos.push(await jpeg(ph.data));
     if (JSON.stringify(record).length > 12000000) throw Error('照片超過上限，請分筆儲存');
     const hash = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(record.location));
@@ -186,13 +187,13 @@
       localStorage.removeItem(preference);
       controls();
       status('已暫停自動同步 · 僅儲存在本機');
-    } else if (confirm('本裝置將自動分享所有 EB07 紀錄和照片給此團隊，並下載團隊資料。確定啟用？')) {
+    } else if (confirm('本裝置將自動分享所有本頁查驗紀錄和照片給此團隊，並下載團隊資料。確定啟用？')) {
       localStorage.setItem(preference,auth.url);
       trigger();
     }
   };
   now.onclick = () => {
-    if (enabled() || confirm('立即與團隊雙向同步所有 EB07 查驗紀錄與照片？')) run();
+    if (enabled() || confirm('立即與團隊雙向同步所有本頁查驗紀錄與照片？')) run();
   };
   $('ebOut').onclick = () => {
     drive.clear();

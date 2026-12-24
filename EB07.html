@@ -252,4 +252,4 @@ function validBackup(s){if(!s||s.version!==4||!s.standards||!s.points||!Array.is
 $('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{const imported=validBackup(JSON.parse(await f.text()));if(confirm('將取代 V4 目前資料，請先備份。確定匯入？')){data=imported;locked=false;selected=points()[0]?.id||'';draft=fresh();ed=null;dirty=false;syncInspectorSetting();await save();render()}}catch(err){alert('匯入失敗：'+err.message)}finally{e.target.value=''}};
 async function init(){try{db=await openDB();const stored=await readDB();if(stored)data=validBackup(stored);savedMessage('本機資料已載入')}catch(e){locked=true;savedMessage('本機資料庫無法讀取，不覆寫原資料，請匯出或匯入有效備份',true)}selected=points()[0]?.id||'';draft=fresh();syncInspectorSetting();render()}
 const ebReady=init();
-</script><script src="drive.js"></script><script src="eb-drive.js?v=auto1"></script></body></html>
+</script><script src="drive.js?v=b3f1"></script><script src="eb-drive.js?v=b3f1"></script></body></html>
