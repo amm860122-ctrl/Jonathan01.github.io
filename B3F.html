@@ -43,7 +43,22 @@
 #refs a{display:inline-block;padding:6px 10px;margin:3px;background:#e6f2f3;border-radius:7px;color:#075661;text-decoration:none}
 #refs{margin:8px 0}
 #plan{aspect-ratio:820/780}
-#map.hidePins #pins{visibility:hidden}
+#drawing{position:relative;display:grid;align-items:center;min-height:360px;grid-template-columns:minmax(0,1fr);padding:0 49px;margin:10px 0;background:#eff5f8;border-radius:9px}
+#drawing .map-scroll{margin:0;min-width:0}
+#drawing #map{min-width:0}
+#pins,#pins svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#pins .pin{pointer-events:auto;border-radius:8px;width:39px;height:28px;font-size:11px;overflow:hidden;overflow-wrap:anywhere;white-space:normal;background:#425f72}
+#pins .pin.s1{background:#286fa8}#pins .pin.s2{background:#22825a}#pins .pin.s3{background:#bc3e42}#pins .pin.s4{background:#856111}
+#pins .pin.active{outline:2px solid #ee670c}
+#pins.hidePins{display:none}
+#pins .trace{color:#335e77;opacity:.75}
+#pins .trace.active{color:#ed5900;opacity:1}
+#pins:has(.pin:hover) .trace:not(.active){opacity:.32}
+#pins .trace:has(.pin:hover){opacity:1;color:#ed5900}
+.report .map{max-width:calc(100% - 88px);overflow:visible}
+.report .map .pin{border-radius:5px;width:36px;left:var(--edge);top:var(--y)}
+.report .map .pointer{position:absolute;top:var(--y);left:var(--x);width:var(--length);height:1px;background:#135471}
+.report .pointer:before{content:"";position:absolute;width:5px;height:5px;border:1px solid #135471;border-radius:50%;top:-3px;left:var(--dot)}
 </style></head><body>
 <header><h1>B3F｜機電穿樑套管查驗</h1><nav><a href="index.html">首頁</a><a href="施工抽查/inspection.html">施工抽查</a></nav></header>
 <main id="app">
@@ -68,8 +83,8 @@
 <div id="tabs" class="tabs"></div>
 <div class="layout">
 <section class="panel">
-<div class="row between"><h3 id="mapTitle"></h3><div class="actions"><button id="focusPin">定位放大</button><button id="togglePins">隱藏圖釘</button><button id="zoomOut" aria-label="縮小">−</button><button id="zoomIn" aria-label="放大">＋</button><button id="mapEdit">編輯圖釘</button></div></div>
-<div id="refs"></div><p class="muted" id="description"></p><div class="map-scroll"><div id="map" class="map"><img id="plan" alt="原始施工圖說"><div id="pins"></div></div></div>
+<div class="row between"><h3 id="mapTitle"></h3><div class="actions"><button id="focusPin">定位放大</button><button id="togglePins">隱藏指引線</button><button id="zoomOut" aria-label="縮小">−</button><button id="zoomIn" aria-label="放大">＋</button><button id="mapEdit">編輯圖釘</button></div></div>
+<div id="refs"></div><p class="muted" id="description"></p><div id="drawing"><div class="map-scroll"><div id="map" class="map"><img id="plan" alt="原始施工圖說"></div></div><div id="pins"></div></div>
 <div id="detailTools"><strong>局部詳圖 · 可拖曳</strong><button id="detailBack">回到圖釘</button><button id="detailLess" aria-label="縮小詳圖">−</button><output id="detailScale"></output><button id="detailMore" aria-label="放大詳圖">＋</button></div>
 <div id="focusBox"><div id="detailPlane"><img id="detail" draggable="false" alt="選取位置原圖放大"><i id="target"></i></div></div><div class="legend"><span><i class="dot s0"></i>標準待校核</span><span><i class="dot s1"></i>標準已校核、未查驗</span><span><i class="dot s2"></i>最近查驗皆已判合格／不適用</span><span><i class="dot s3"></i>最近查驗有缺失</span><span><i class="dot s4"></i>最近查驗未判完</span></div>
 <input class="search" id="search" placeholder="搜尋圖釘、管徑、管頂、穿牆"><div id="pointList" class="pointlist"></div>
@@ -129,7 +144,11 @@ function canLeave(){return (!dirty&&!ed)||confirm('尚有未儲存內容，確�
 window.addEventListener('beforeunload',e=>{if(dirty||ed){e.preventDefault();e.returnValue=''}});
 function select(g,id){if(g===group&&id===selected)return;if(!canLeave())return;group=g;selected=id;dirty=false;ed=null;draft=fresh();moving=false;render()}
 function shortID(id){return id.startsWith('B')?id.slice(1):id}
-function pin(p,st,active=false,dx=p.x,dy=p.y){if(p.x===null||p.y===null)return '';return '<button class="pin s'+st+(active?' active':'')+'" data-id="'+esc(p.id)+'" title="'+esc(p.name)+'" style="--x:'+dx+'%;--y:'+dy+'%">'+esc(shortID(p.id))+'</button>'}
+function reportPointer(r){
+ const left=r.x<50;
+ return '<i class="pointer" style="--y:'+r.y+'%;--x:'+(left?0:r.x)+'%;--length:'+(left?r.x:100-r.x)+'%;--dot:'+(left?'100%':'0')+'"></i>'+
+   '<button class="pin s1" style="--y:'+r.y+'%;--edge:'+(left?'-19px':'calc(100% + 19px)')+'">'+esc(r.pointId)+'</button>';
+}
 let detailZoom=10;
 function showDetail(){
  const pos=point(), box=$('focusBox'), img=$('detail');
@@ -167,19 +186,61 @@ function render(){
  if($('plan').getAttribute('src')!==SOURCE[group].image)$('plan').src=SOURCE[group].image;
  renderPins();renderPanel();renderHistory();renderAllRecords();
 }
+// 圖面座標只作為線端，編號使用視窗兩側的獨立留白。
+function drawLeaders(matched){
+ const frame=$('drawing').getBoundingClientRect(), plan=$('plan').getBoundingClientRect();
+ const view=$('map').parentElement, clip=view.getBoundingClientRect();
+ if(!frame.width || !plan.height)return;
+ const visible=matched.filter(p=>p.x!=null).map(p=>({
+   p,x:plan.left-frame.left+plan.width*p.x/100,y:plan.top-frame.top+plan.height*p.y/100
+ })).filter(t=>t.x>=clip.left-frame.left && t.x<=clip.left-frame.left+view.clientWidth+1 &&
+   t.y>=clip.top-frame.top && t.y<=clip.top-frame.top+view.clientHeight+1);
+ visible.sort((a,b)=>a.x-b.x);
+ const capacity=Math.floor(frame.height/34);
+ const split=Math.max(visible.length-capacity,Math.min(capacity,visible.filter(t=>t.x<frame.width/2).length));
+ const labels=[];
+ for(const [side,items] of [visible.slice(0,split),visible.slice(split)].entries()){
+   const sx=side?frame.width-24:24;
+   items.sort((a,b)=>a.y-b.y || Math.abs(b.x-sx)-Math.abs(a.x-sx));
+   const gap=Math.min(34,(frame.height-38)/Math.max(1,items.length-1));
+   let last=19-gap;
+   items.forEach(({p,x,y},i)=>{
+     const sy=Math.min(frame.height-19-(items.length-1-i)*gap,Math.max(last+gap,y));
+     last=sy;
+     labels.push({p,x,y,sx,sy});
+   });
+ }
+ // 交換交錯的線段端點，圖釘座標保持不變。
+ const cross=(a,x,y)=>(a.x-a.sx)*(y-a.sy)-(a.y-a.sy)*(x-a.sx);
+ for(let round=0;round<labels.length;round++){
+   let changed=false;
+   for(const [i,a] of labels.entries())for(const b of labels.slice(i+1)){
+     if(a.sx!==b.sx)continue;
+     if(cross(a,b.x,b.y)*cross(a,b.sx,b.sy)<0 && cross(b,a.x,a.y)*cross(b,a.sx,a.sy)<0){
+       [a.sy,b.sy]=[b.sy,a.sy];changed=true;
+     }
+   }
+   if(!changed)break;
+ }
+ $('pins').innerHTML=labels.sort((a,b)=>Number(a.p.id===selected)-Number(b.p.id===selected)).map(({p,x,y,sx,sy})=>{
+   const active=p.id===selected;
+   return '<div class="trace'+(active?' active':'')+'"><svg aria-hidden="true">'+
+     '<line x1="'+sx+'" y1="'+sy+'" x2="'+x+'" y2="'+y+'" stroke="currentColor" stroke-width="'+(active?2:1)+'"/>'+
+     '<circle cx="'+x+'" cy="'+y+'" r="'+(active?4:2.2)+'" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'+
+     '<button class="pin s'+status(group,p.id)+(active?' active':'')+'" data-id="'+esc(p.id)+'" title="'+esc(p.name)+'" style="'+(p.id.length>4?'font-size:9px;':'')+'--x:'+sx+'px;--y:'+sy+'px">'+esc(shortID(p.id))+'</button></div>';
+ }).join('');
+}
+$('pins').onclick=e=>{const b=e.target.closest('[data-id]');if(b)select(group,b.dataset.id)};
+let scrollFrame;
+$('map').parentElement.addEventListener('scroll',()=>{
+ cancelAnimationFrame(scrollFrame);
+ scrollFrame=requestAnimationFrame(renderPins);
+});
+new ResizeObserver(()=>renderPins()).observe($('drawing'));
 function renderPins(){
  const q=$('search').value.trim().toLowerCase();
  const matched=points().filter(p=>!q||(p.id+' '+p.name+' '+standard(group,p.id).rows.map(r=>r.label+' '+r.standard).join(' ')).toLowerCase().includes(q));
- const w=$('map').clientWidth||650,h=$('plan').clientHeight||w*(780/820),placed=[];
- $('pins').innerHTML=matched.map(p=>{if(p.x===null||p.y===null)return '';
-  const ax=p.x*w/100,ay=p.y*h/100;let px=ax,py=ay;
-  const compact=window.innerWidth>=981,edge=18,spacing=compact?30:34;
-  const free=(x,y)=>x>=edge&&x<=w-edge&&y>=edge&&y<=h-edge&&placed.every(v=>Math.hypot(x-v[0],y-v[1])>=spacing);
-  if(!free(px,py)){let found=false;for(let radius=8;radius<=140&&!found;radius+=8){for(let j=0;j<16;j++){let a=j*Math.PI/8-Math.PI/2,x=ax+radius*Math.cos(a),y=ay+radius*Math.sin(a);if(free(x,y)){px=x;py=y;found=true;break}}}}
-  placed.push([px,py]);const dx=px-ax,dy=py-ay,L=Math.hypot(dx,dy);
-  const lead=L>3?'<i class="leader" style="left:'+p.x+'%;top:'+p.y+'%;width:'+L+'px;transform:rotate('+Math.atan2(dy,dx)+'rad)"></i>':'';
-  return lead+pin(p,status(group,p.id),p.id===selected,px/w*100,py/h*100);
- }).join('');
+ drawLeaders(matched);
  $('pointList').innerHTML=matched.map(p=>'<button data-id="'+esc(p.id)+'" title="'+esc(p.name)+'" class="'+(p.id===selected?'active':'')+'"><i class="dot s'+status(group,p.id)+'"></i>'+esc(p.name.startsWith(p.id)?p.name:p.id+' '+p.name)+(p.x===null?' 待補':'')+'</button>').join('');
 }
 function renderPanel(){
@@ -270,7 +331,7 @@ function mapZoom(next,focus){
  renderPins();
 }
 $('focusPin').onclick=()=>mapZoom(Math.ceil(8200/$('map').parentElement.clientWidth),point());
-$('togglePins').onclick=()=>{$('togglePins').textContent=$('map').classList.toggle('hidePins')?'顯示圖釘':'隱藏圖釘'};
+$('togglePins').onclick=()=>{$('togglePins').textContent=$('pins').classList.toggle('hidePins')?'顯示指引線':'隱藏指引線'};
 $('zoomIn').onclick=()=>mapZoom(zoom*1.5);
 $('zoomOut').onclick=()=>mapZoom(zoom/1.5);
 $('prevPoint').onclick=()=>{let ps=points(),i=ps.findIndex(p=>p.id===selected);if(i>0)select(group,ps[i-1].id)};
@@ -301,7 +362,7 @@ $('record').onclick=async e=>{const b=e.target.closest('button');if(!b)return;co
 $('newRecord').onclick=()=>{if(!point())return;if(canLeave()){ed=null;draft=fresh();dirty=false;renderPanel()}};
 $('history').onclick=handleRecordAction;
 function report(records){if(!records.length){alert('此日期無已儲存的查驗紀錄');return}
- $('report').innerHTML='<h1>信友堂工程｜B3F 機電套管施工抽查紀錄</h1><p class="muted">報表日期 '+roc(dateToday())+'｜共 '+records.length+' 筆｜設計標準以各筆保存時的快照為準</p>'+records.map(r=>'<article class="report-record"><h2>'+esc(SOURCE[r.group].title)+'｜'+esc(r.pointName)+'</h2><table><tbody><tr><th>查驗日期</th><td>'+roc(r.date)+'</td><th>查驗人員</th><td>'+esc(r.inspector)+'</td></tr><tr><th>實際位置</th><td colspan="3">'+esc(r.location)+'</td></tr><tr><th>標準依據</th><td colspan="3">'+esc(r.source)+'</td></tr><tr><th>標準校核</th><td colspan="3">'+(r.confirmed?'已人工校核':'尚未人工校核')+'</td></tr></tbody></table>'+(r.x!==null?'<h3>查驗位置圖</h3><div class="map"><img src="'+SOURCE[r.group].image+'" alt="原圖">'+pin({id:r.pointId,name:r.pointName,x:r.x,y:r.y},1)+'</div>':'<p>此區未有圖面位置，須依現場說明確認。</p>')+'<h3>設計標準與實際情形</h3><table><thead><tr><th style="width:23%">查驗項目</th><th style="width:37%">設計標準</th><th style="width:28%">實際情形</th><th style="width:12%">判定</th></tr></thead><tbody>'+r.rows.map(x=>'<tr><td>'+esc(x.label)+'</td><td>'+esc(x.standard||'未設定')+(x.needsReview?'（待核）':'')+'</td><td>'+esc(x.actual)+'</td><td>'+esc(x.result)+'</td></tr>').join('')+'</tbody></table><h3>其他實際情形</h3><p style="white-space:pre-wrap">'+esc(r.notes||'—')+'</p><h3>施工查驗照片（'+r.photos.length+' 張）</h3><div class="report-photos">'+r.photos.map((p,i)=>'<figure><img src="'+esc(p.data)+'" alt="照片"><figcaption>照片 '+(i+1)+'　'+esc(p.caption)+'</figcaption></figure>').join('')+'</div><p style="margin-top:16px">查驗人員：________________　覆核：________________</p></article>').join('');
+ $('report').innerHTML='<h1>信友堂工程｜B3F 機電套管施工抽查紀錄</h1><p class="muted">報表日期 '+roc(dateToday())+'｜共 '+records.length+' 筆｜設計標準以各筆保存時的快照為準</p>'+records.map(r=>'<article class="report-record"><h2>'+esc(SOURCE[r.group].title)+'｜'+esc(r.pointName)+'</h2><table><tbody><tr><th>查驗日期</th><td>'+roc(r.date)+'</td><th>查驗人員</th><td>'+esc(r.inspector)+'</td></tr><tr><th>實際位置</th><td colspan="3">'+esc(r.location)+'</td></tr><tr><th>標準依據</th><td colspan="3">'+esc(r.source)+'</td></tr><tr><th>標準校核</th><td colspan="3">'+(r.confirmed?'已人工校核':'尚未人工校核')+'</td></tr></tbody></table>'+(r.x!==null?'<h3>查驗位置圖</h3><div class="map"><img src="'+SOURCE[r.group].image+'" alt="原圖">'+reportPointer(r)+'</div>':'<p>此區未有圖面位置，須依現場說明確認。</p>')+'<h3>設計標準與實際情形</h3><table><thead><tr><th style="width:23%">查驗項目</th><th style="width:37%">設計標準</th><th style="width:28%">實際情形</th><th style="width:12%">判定</th></tr></thead><tbody>'+r.rows.map(x=>'<tr><td>'+esc(x.label)+'</td><td>'+esc(x.standard||'未設定')+(x.needsReview?'（待核）':'')+'</td><td>'+esc(x.actual)+'</td><td>'+esc(x.result)+'</td></tr>').join('')+'</tbody></table><h3>其他實際情形</h3><p style="white-space:pre-wrap">'+esc(r.notes||'—')+'</p><h3>施工查驗照片（'+r.photos.length+' 張）</h3><div class="report-photos">'+r.photos.map((p,i)=>'<figure><img src="'+esc(p.data)+'" alt="照片"><figcaption>照片 '+(i+1)+'　'+esc(p.caption)+'</figcaption></figure>').join('')+'</div><p style="margin-top:16px">查驗人員：________________　覆核：________________</p></article>').join('');
  $('report').querySelectorAll('.pin').forEach(b=>{b.disabled=true;b.style.opacity='1'});$('app').hidden=true;$('preview').hidden=false;window.scrollTo(0,0)}
 $('back').onclick=()=>{$('preview').hidden=true;$('app').hidden=false};$('print').onclick=()=>window.print();
 $('reportDate').value=dateToday();$('dateReport').onclick=()=>{if(dirty&&!confirm('只列印已儲存的紀錄，繼續？'))return;report(data.records.filter(r=>r.date===$('reportDate').value))};
