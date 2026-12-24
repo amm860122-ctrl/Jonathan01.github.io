@@ -33,9 +33,13 @@
 #pointList{grid-template-columns:repeat(auto-fill,minmax(178px,1fr))}
 #pointList button{text-align:left;white-space:normal}
 #focusBox{background:white;border:1px solid #abc1ce;position:relative;margin:8px 0;overflow:hidden}
-#focusBox img{position:absolute;max-width:none;transform:translate(-50%,-50%)}
-#focusBox:after{content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:19px;height:19px;border:2px solid #e05015;border-radius:50%;box-shadow:0 0 0 1px white}
-#focusBox{height:172px}
+#focusBox{height:240px;overflow:auto;overscroll-behavior:contain;cursor:grab}
+#detailPlane{position:relative}
+#detail{width:100%;height:100%;max-width:none;display:block}
+#target{position:absolute;transform:translate(-50%,-50%);width:23px;height:23px;border:2px solid #e05015;border-radius:50%;box-shadow:0 0 0 1px white;pointer-events:none}
+#detailTools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#detailTools strong{margin-right:auto}
+#focusBox:active{cursor:grabbing}
 #refs a{display:inline-block;padding:6px 10px;margin:3px;background:#e6f2f3;border-radius:7px;color:#075661;text-decoration:none}
 #refs{margin:8px 0}
 #plan{aspect-ratio:820/780}
@@ -66,7 +70,8 @@
 <section class="panel">
 <div class="row between"><h3 id="mapTitle"></h3><div class="actions"><button id="focusPin">定位放大</button><button id="togglePins">隱藏圖釘</button><button id="zoomOut" aria-label="縮小">−</button><button id="zoomIn" aria-label="放大">＋</button><button id="mapEdit">編輯圖釘</button></div></div>
 <div id="refs"></div><p class="muted" id="description"></p><div class="map-scroll"><div id="map" class="map"><img id="plan" alt="原始施工圖說"><div id="pins"></div></div></div>
-<div id="focusBox"><img id="detail" alt="選取位置原圖放大"></div><div class="legend"><span><i class="dot s0"></i>標準待校核</span><span><i class="dot s1"></i>標準已校核、未查驗</span><span><i class="dot s2"></i>最近查驗皆已判合格／不適用</span><span><i class="dot s3"></i>最近查驗有缺失</span><span><i class="dot s4"></i>最近查驗未判完</span></div>
+<div id="detailTools"><strong>局部詳圖 · 可拖曳</strong><button id="detailBack">回到圖釘</button><button id="detailLess" aria-label="縮小詳圖">−</button><output id="detailScale"></output><button id="detailMore" aria-label="放大詳圖">＋</button></div>
+<div id="focusBox"><div id="detailPlane"><img id="detail" draggable="false" alt="選取位置原圖放大"><i id="target"></i></div></div><div class="legend"><span><i class="dot s0"></i>標準待校核</span><span><i class="dot s1"></i>標準已校核、未查驗</span><span><i class="dot s2"></i>最近查驗皆已判合格／不適用</span><span><i class="dot s3"></i>最近查驗有缺失</span><span><i class="dot s4"></i>最近查驗未判完</span></div>
 <input class="search" id="search" placeholder="搜尋圖釘、管徑、管頂、穿牆"><div id="pointList" class="pointlist"></div>
 </section>
 <section class="panel">
@@ -91,7 +96,7 @@
 </section>
 </main>
 <section id="preview" hidden><div class="preview-actions"><button id="back">返回查驗</button><button id="print" class="primary">列印／另存 PDF</button></div><div id="report" class="report"></div></section>
-<script src="b3f/points.js"></script>
+<script src="b3f/points.js?v=vector"></script>
 <script>
 'use strict';
 
@@ -125,22 +130,41 @@ window.addEventListener('beforeunload',e=>{if(dirty||ed){e.preventDefault();e.re
 function select(g,id){if(g===group&&id===selected)return;if(!canLeave())return;group=g;selected=id;dirty=false;ed=null;draft=fresh();moving=false;render()}
 function shortID(id){return id.startsWith('B')?id.slice(1):id}
 function pin(p,st,active=false,dx=p.x,dy=p.y){if(p.x===null||p.y===null)return '';return '<button class="pin s'+st+(active?' active':'')+'" data-id="'+esc(p.id)+'" title="'+esc(p.name)+'" style="--x:'+dx+'%;--y:'+dy+'%">'+esc(shortID(p.id))+'</button>'}
+let detailZoom=10;
+function showDetail(){
+ const pos=point(), box=$('focusBox'), img=$('detail');
+ box.hidden=pos?.x==null;
+ $('detailTools').style.display=box.hidden?'none':'flex';
+ if(box.hidden)return;
+ if(img.getAttribute('src')!==SOURCE[group].image)img.src=SOURCE[group].image;
+ const w=820*detailZoom,h=780*detailZoom;
+ $('detailPlane').style.cssText='width:'+w+'px;height:'+h+'px';
+ $('target').style.cssText='left:'+pos.x+'%;top:'+pos.y+'%';
+ $('detailScale').value=detailZoom+'×';
+ box.scrollLeft=w*pos.x/100-box.clientWidth/2;
+ box.scrollTop=h*pos.y/100-box.clientHeight/2;
+}
+$('detailMore').onclick=()=>{detailZoom=Math.min(24,detailZoom+2);showDetail()};
+$('detailLess').onclick=()=>{detailZoom=Math.max(4,detailZoom-2);showDetail()};
+$('detailBack').onclick=showDetail;
+$('focusBox').onpointerdown=e=>{
+ if(e.pointerType!=='mouse'||e.button!==0)return;
+ const box=e.currentTarget;
+ box.setPointerCapture(e.pointerId);
+ const x=e.clientX+box.scrollLeft,y=e.clientY+box.scrollTop;
+ box.onpointermove=ev=>{box.scrollLeft=x-ev.clientX;box.scrollTop=y-ev.clientY};
+ box.onlostpointercapture=()=>box.onpointermove=null;
+};
 function render(){
  $('tabs').innerHTML=groupKeys.map(g=>{const ps=points(g).filter(p=>p.x!==null),n=ps.filter(p=>latest(g,p.id)).length;return '<button class="tab '+(g===group?'active':'')+'" data-group="'+g+'"><strong>'+SOURCE[g].title+'</strong><span>已建立紀錄 '+n+' / '+ps.length+'</span><div class="bar"><i style="width:'+(ps.length?n/ps.length*100:0)+'%"></i></div></button>'}).join('');
  $('mapTitle').textContent=SOURCE[group].title+'｜原始圖說';
  const sheets=['','','','動力幹線','插座','照明','電話資訊','監控','給水','雨汙排水','消防','消防廣播與避難','撒水','空調','消防機房','穿樑套管'];
- $('refs').innerHTML='對照圖 ↗ '+SOURCE[group].refs.map(n=>'<a href="b3f/p'+n+'.png" target="_blank" rel="noopener">P'+n+' '+sheets[n]+'</a>').join('');
- const pos=point();
- $('focusBox').hidden=pos?.x==null;
- if(pos && pos.x!=null){
-   const img=$('detail');
-   img.src=SOURCE[group].image;
-   img.style.cssText='width:4100px;left:calc(50% + '+((50-pos.x)*41)+'px);top:calc(50% + '+((50-pos.y)*39)+'px)';
- }
+ $('refs').innerHTML='向量對照圖 ↗ '+SOURCE[group].refs.map(n=>'<a href="b3f/p'+n+'.svg" target="_blank" rel="noopener">P'+n+' '+sheets[n]+'</a>').join('');
+ showDetail();
  $('description').textContent=editingMap?(moving?'點選圖面移動目前圖釘':'點空白圖面新增圖釘，或點既有圖釘選取。'):SOURCE[group].description;
  $('mapEdit').classList.toggle('active',editingMap);$('mapEdit').textContent=editingMap?'完成編輯':'編輯圖釘';
  $('map').classList.toggle('editing',editingMap);$('map').style.width=zoom*100+'%';
- if($('plan').src!==SOURCE[group].image)$('plan').src=SOURCE[group].image;
+ if($('plan').getAttribute('src')!==SOURCE[group].image)$('plan').src=SOURCE[group].image;
  renderPins();renderPanel();renderHistory();renderAllRecords();
 }
 function renderPins(){
@@ -235,15 +259,20 @@ $('search').oninput=renderPins;$('plan').onload=renderPins;window.addEventListen
 $('pointList').onclick=e=>{const b=e.target.closest('[data-id]');if(b)select(group,b.dataset.id)};
 $('map').onclick=async e=>{const b=e.target.closest('[data-id]');if(b){select(group,b.dataset.id);return}if(!editingMap)return;const rect=$('plan').getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*100,y=(e.clientY-rect.top)/rect.height*100;if(x<0||x>100||y<0||y>100)return;if(!canLeave())return;const ps=clone(points());if(moving&&point()){const p=ps.find(p=>p.id===selected);p.x=x;p.y=y;moving=false}else{const name=prompt('新增查驗位置名稱');if(!name?.trim())return;const id='X'+uid().slice(0,7);ps.push({id,name:name.trim(),x,y});selected=id}data.points[group]=ps;ed=null;dirty=false;draft=fresh();await save();render()};
 $('mapEdit').onclick=()=>{editingMap=!editingMap;moving=false;render()};
-$('focusPin').onclick=()=>{
- const p=point();if(p?.x==null)return;
- zoom=5;$('map').style.width='500%';renderPins();
- const box=$('map').parentElement;
- box.scrollTo({left:$('map').clientWidth*p.x/100-box.clientWidth/2,top:$('map').clientHeight*p.y/100-box.clientHeight/2});
-};
+function mapZoom(next,focus){
+ const box=$('map').parentElement,map=$('map');
+ const x=focus?focus.x/100:(box.scrollLeft+box.clientWidth/2)/map.clientWidth;
+ const y=focus?focus.y/100:(box.scrollTop+box.clientHeight/2)/map.clientHeight;
+ zoom=Math.max(1,Math.min(24,next));
+ map.style.width=zoom*100+'%';
+ box.scrollLeft=map.clientWidth*x-box.clientWidth/2;
+ box.scrollTop=map.clientHeight*y-box.clientHeight/2;
+ renderPins();
+}
+$('focusPin').onclick=()=>mapZoom(Math.ceil(8200/$('map').parentElement.clientWidth),point());
 $('togglePins').onclick=()=>{$('togglePins').textContent=$('map').classList.toggle('hidePins')?'顯示圖釘':'隱藏圖釘'};
-$('zoomIn').onclick=()=>{zoom=Math.min(8,zoom+.5);$('map').style.width=zoom*100+'%';requestAnimationFrame(renderPins)};
-$('zoomOut').onclick=()=>{zoom=Math.max(1,zoom-.5);$('map').style.width=zoom*100+'%';requestAnimationFrame(renderPins)};
+$('zoomIn').onclick=()=>mapZoom(zoom*1.5);
+$('zoomOut').onclick=()=>mapZoom(zoom/1.5);
 $('prevPoint').onclick=()=>{let ps=points(),i=ps.findIndex(p=>p.id===selected);if(i>0)select(group,ps[i-1].id)};
 $('nextPoint').onclick=()=>{let ps=points(),i=ps.findIndex(p=>p.id===selected);if(i<ps.length-1)select(group,ps[i+1].id)};
 $('editor').oninput=e=>{if(!ed)return;const d=e.target.dataset;if(e.target.id==='stdSource')ed.source=e.target.value;else if(e.target.id==='stdNote')ed.note=e.target.value;else if(d.label!==undefined){ed.rows[+d.label].label=e.target.value;ed.confirmed=false;$('confirmStd').checked=false}else if(d.standard!==undefined){ed.rows[+d.standard].standard=e.target.value;ed.confirmed=false;$('confirmStd').checked=false}};

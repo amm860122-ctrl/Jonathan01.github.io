@@ -2,7 +2,7 @@ const SOURCE = {
   "power": {
     "title": "電氣",
     "description": "第 3 頁 · 動力幹線路徑，未確認穿樑孔位",
-    "image": "b3f/p3.png",
+    "image": "b3f/p3.svg",
     "refs": [
       3,
       4,
@@ -157,7 +157,7 @@ const SOURCE = {
   "water": {
     "title": "給水",
     "description": "第 15 頁 · 親子廁所穿牆，注意標高基準不同",
-    "image": "b3f/p15.png",
+    "image": "b3f/p15.svg",
     "refs": [
       15,
       8
@@ -238,7 +238,7 @@ const SOURCE = {
   "rain": {
     "title": "雨水",
     "description": "第 9 頁 · 雨水貯集池及壓力管，穿樑位置待核",
-    "image": "b3f/p9.png",
+    "image": "b3f/p9.svg",
     "refs": [
       9,
       15
@@ -319,7 +319,7 @@ const SOURCE = {
   "waste": {
     "title": "汙水排水",
     "description": "第 15 頁 · B2F 汙水穿牆點，另參第 9 頁",
-    "image": "b3f/p15.png",
+    "image": "b3f/p15.svg",
     "refs": [
       15,
       9
@@ -400,7 +400,7 @@ const SOURCE = {
   "fire": {
     "title": "消防",
     "description": "第 15 頁 · 消防與撒水分列，圖釘數不等同孔數",
-    "image": "b3f/p15.png",
+    "image": "b3f/p15.svg",
     "refs": [
       15,
       10,
@@ -1009,7 +1009,7 @@ const SOURCE = {
   "air": {
     "title": "空調",
     "description": "第 15 頁 · 空調、排風及樑下風管分列",
-    "image": "b3f/p15.png",
+    "image": "b3f/p15.svg",
     "refs": [
       15,
       13
