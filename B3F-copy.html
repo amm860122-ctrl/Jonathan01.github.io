@@ -1,0 +1,395 @@
+<!doctype html>
+<html data-module="sleeves" lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>B3F｜機電穿樑套管查驗</title>
+<style>
+:root{--navy:#16334f;--blue:#2365a0;--bg:#edf2f7;--line:#d5dfe9;--ink:#203447;--muted:#61758a;--green:#177953;--red:#b94044}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.55 "Microsoft JhengHei",system-ui,sans-serif;color:var(--ink)}h1,h2,h3,p{margin:0}h1{font-size:23px}h2{font-size:19px}h3{font-size:16px}header{background:var(--navy);color:white;padding:16px 4%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header a{color:white;text-decoration:none;margin-left:14px}main{max-width:1600px;margin:auto;padding:19px}.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.between{justify-content:space-between}.muted{font-size:12px;color:var(--muted)}.error{color:var(--red)!important}.actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}button,input,select,textarea{font:inherit;border:1px solid var(--line);border-radius:6px;padding:8px;color:var(--ink);background:white}button{cursor:pointer;padding:8px 11px}button:hover{border-color:var(--blue)}button:focus-visible{outline:3px solid #9dbfea}button.primary{color:white;background:var(--navy);border-color:var(--navy)}button.active{background:#e3eefb;border-color:#2767a3;color:#144c7b;font-weight:bold}button:disabled{cursor:default;opacity:.5}.panel{background:white;border:1px solid var(--line);border-radius:10px;padding:14px;min-width:0}.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:13px 0}.tab{text-align:left;padding:12px}.tab strong{font-size:16px;display:block}.tab span{font-size:12px;color:var(--muted)}.bar{height:4px;background:#dbe5ee;border-radius:3px;margin-top:6px;overflow:hidden}.bar i{display:block;background:var(--green);height:100%}.layout{display:grid;grid-template-columns:minmax(420px,1fr) minmax(0,1.17fr);gap:13px;align-items:start}.notice{background:#fff7e5;border:1px solid #e9d6ac;color:#785819;padding:9px 11px;border-radius:6px;font-size:12px;margin:8px 0}.map-scroll{overflow:auto;max-height:700px;background:#fafbfd;border:1px solid var(--line);border-radius:6px;margin:9px 0}.map{position:relative;width:100%;min-width:650px;background:white;margin:auto}.map img{display:block;width:100%;height:auto}.pin{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);width:26px;height:26px;display:grid;place-items:center;padding:0;font-size:9.5px;line-height:1;font-weight:800;color:white;border:1.7px solid white;border-radius:50%;box-shadow:0 1px 3px #0005;z-index:2}.leader{position:absolute;height:1px;background:#607a91;transform-origin:left center;pointer-events:none;z-index:1}.pin.active{color:white;border:2px solid white;outline:3px solid #1a4c78;z-index:5}.s0{background:#698299}.s1{background:#286fa8}.s2{background:#22825a}.s3{background:#bc3e42}.s4{background:#9b773b}.pin.active.s0{background:#698299}.pin.active.s1{background:#286fa8}.pin.active.s2{background:#22825a}.pin.active.s3{background:#bc3e42}.pin.active.s4{background:#9b773b}.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11px}.dot{display:inline-block;width:9px;height:9px;margin-right:3px;border-radius:50%}.pointlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:5px;max-height:190px;overflow:auto;margin:8px 0}.pointlist button{padding:5px;font-size:12px}.search{width:100%;margin-top:8px}.badge{display:inline-block;font-size:11px;border-radius:5px;padding:3px 7px;background:#e5edf7;color:#23578a}.warn{color:#895b18;background:#fff2ce}.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0}.fields label,.label{font-size:12px;color:var(--muted);display:grid;gap:3px;min-width:0}.full{grid-column:1/-1}.fields input,.fields textarea{width:100%;min-width:0}.table-wrap{overflow:auto}.checks{width:100%;border-collapse:collapse;margin:8px 0;table-layout:fixed}.checks th,.checks td{padding:7px 5px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left;overflow-wrap:anywhere}.checks th{background:#eef4f9;font-size:12px}.checks td{font-size:12px}.checks td textarea{width:100%;min-height:44px;resize:vertical;font-size:13px;padding:7px}.checks .result{width:100%;padding:6px 4px;font-size:12px}.checks .std{white-space:pre-wrap}.checks th:first-child{width:23%}.checks th:nth-child(2){width:36%}.checks th:nth-child(3){width:28%}.checks th:nth-child(4){width:13%}.stdedit{display:flex;gap:5px;align-items:center;margin:5px 0;font-size:11px}.stdedit input[type=checkbox]{width:15px;height:15px;margin:0}.stdedit input[data-label]{width:100%;min-width:0}.remove{font-size:11px;padding:4px;color:var(--red)}.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}.photo{border:1px solid var(--line);border-radius:6px;padding:5px;min-width:0}.photo img{display:block;width:100%;height:156px;object-fit:contain;background:#f4f6f9}.photo input{width:100%;margin-top:5px}.history-row{border-bottom:1px solid var(--line);padding:9px 0}.history-row:last-child{border:0}.history{margin-top:12px}.report{max-width:900px;margin:12px auto;background:white;padding:20px;border:1px solid var(--line)}.report h1{font-size:19px;text-align:center}.report table{border-collapse:collapse;width:100%;margin:7px 0;font-size:12px;table-layout:fixed}.report th,.report td{border:1px solid #a9b5bf;padding:6px;white-space:pre-wrap;overflow-wrap:anywhere;vertical-align:top}.report th{background:#edf3f8;text-align:left}.report h2{margin:14px 0 5px}.report h3{margin:12px 0 4px}.report .map{width:115mm;max-width:100%;min-width:0}.report .pin{width:21px;height:21px;font-size:8px}.report-record+.report-record{margin-top:18px;border-top:3px solid var(--navy);padding-top:12px}.report-photos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.report-photos figure{border:1px solid #a8b4bf;margin:0;padding:5px}.report-photos img{width:100%;height:57mm;object-fit:contain;display:block;background:#f4f5f8}.report-photos figcaption{font-size:11px;overflow-wrap:anywhere}.preview-actions{max-width:900px;margin:10px auto;display:flex;justify-content:space-between;padding:0 10px}.editing{cursor:crosshair}.sticky{position:sticky;bottom:0;padding:8px 0 2px;background:white;border-top:1px solid var(--line);z-index:10}.small{font-size:12px}
+@media(max-width:980px){main{padding:11px}.layout{grid-template-columns:1fr}.tabs{grid-template-columns:repeat(3,1fr)}.map-scroll{max-height:590px}header h1{font-size:19px}}@media(max-width:560px){.tabs{grid-template-columns:repeat(2,1fr)}.checks,.checks thead,.checks tbody,.checks tr,.checks td{display:block;width:100%}.checks thead{display:none}.checks tr{border:1px solid var(--line);border-radius:8px;margin:9px 0;padding:9px}.checks td{border:0;padding:3px 0}.checks td:first-child{font-weight:bold;font-size:14px}.checks td:nth-child(2):before{content:"設計標準";display:block;color:var(--muted);font-size:11px}.checks td:nth-child(3):before{content:"實際情形";display:block;color:var(--muted);font-size:11px}.checks td:nth-child(4):before{content:"查驗判定";display:block;color:var(--muted);font-size:11px}.checks .result{width:auto}.fields{grid-template-columns:1fr}.full{grid-column:1}.panel{padding:10px}}
+@page{size:A4 portrait;margin:12mm}@media print{body{background:white}header,main,.preview-actions{display:none!important}#preview{display:block!important}.report{padding:0;margin:0;border:0;max-width:none;font-size:10pt}.report table{font-size:9pt}.report th,.report td{padding:4px}.report tr,.report-photos figure{break-inside:avoid}.report-record+.report-record{break-before:page;margin:0;padding:0;border:0}.report h1{font-size:16pt}.report h2{font-size:12pt}.report .map{width:100mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* V4.1：桌面圖面放大，密集圖釘縮小；手機保留原觸控尺寸。 */
+@media screen and (min-width:981px){
+  main{max-width:1800px}
+  .layout{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+  .map-scroll{max-height:900px}
+  #pins .pin{width:18px;height:18px;font-size:8px;border:1px solid white}
+  #pins .pin.active{outline:2px solid #16334f;outline-offset:1px}
+}
+@media screen and (min-width:981px) and (max-width:1199px){
+  .layout{grid-template-columns:minmax(0,11fr) minmax(0,9fr)}
+}
+
+/* V4.2：全區查驗清單及預設查驗人員 */
+.inspector-setting{margin-top:13px}.inspector-setting input{min-width:180px;max-width:100%}
+.inspector-field{display:flex;align-items:end;gap:6px;min-width:0}.inspector-field label{flex:1;min-width:0}.inspector-field button{white-space:nowrap;font-size:12px}
+.all-records{scroll-margin-top:12px}.record-filters{display:grid;grid-template-columns:minmax(130px,1fr) minmax(125px,.85fr) minmax(120px,.85fr) minmax(200px,1.65fr) auto auto;gap:9px;align-items:end;margin:15px 0}.record-filters label{display:grid;gap:4px;color:var(--muted);font-size:12px;min-width:0}.record-filters input,.record-filters select{width:100%;min-width:0}.record-filters button{white-space:nowrap}.all-records-list{display:grid;gap:8px}.record-item{border:1px solid var(--line);border-radius:8px;padding:12px 13px;background:#fff}.record-item h4{font-size:15px;margin:0 0 3px;overflow-wrap:anywhere}.record-item-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px}.record-item-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--muted);margin:4px 0}.record-item-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.record-item details{border-top:1px solid var(--line);margin-top:9px;padding-top:7px}.record-item summary{cursor:pointer;color:var(--blue);font-size:13px;font-weight:600}.detail-scroll{overflow:auto}.record-detail-table{border-collapse:collapse;width:100%;min-width:500px;margin:8px 0;font-size:12px}.record-detail-table th,.record-detail-table td{padding:6px 8px;text-align:left;vertical-align:top;white-space:pre-wrap;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}.record-detail-table th{background:#eef4f9}.record-detail-table th:first-child{width:28%}.record-detail-table th:nth-child(2){width:30%}.record-detail-table th:nth-child(3){width:30%}.record-detail-table th:last-child{width:12%}.record-state{padding:3px 7px;border-radius:4px;font-size:11px;font-weight:600;background:#edf2f6;color:#516577}.record-state.good{background:#e6f4eb;color:#147247}.record-state.bad{background:#fce9e9;color:#a13236}.record-state.wait{background:#fff3dd;color:#845c16}.record-state.na{background:#eef0f3;color:#59616d}.record-empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:7px}.delete-record{color:var(--red)}
+@media screen and (max-width:1280px){.record-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.record-filters .filter-text{grid-column:span 1}}
+@media screen and (max-width:760px){.record-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.record-filters .filter-text{grid-column:span 1}.record-item-head{grid-template-columns:1fr}.record-item-actions{justify-content:flex-start}.inspector-setting .actions{width:100%}.inspector-setting input{flex:1;min-width:120px}.inspector-field{align-items:end}}
+@media screen and (max-width:450px){.record-filters .filter-text{grid-column:1/-1}.record-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.inspector-setting input{width:100%;flex-basis:100%}.record-item-actions button{font-size:12px}.record-item{padding:10px}}
+@media(min-width:981px){.tabs{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.tab.active{background:#0a5960;color:white}.tab.active span{color:#defafa}
+#pins .pin{width:28px;height:28px;font-size:10px;font-weight:700}
+#pins .leader{background:#0b4359;height:1.5px}
+#pointList{grid-template-columns:repeat(auto-fill,minmax(178px,1fr))}
+#pointList button{text-align:left;white-space:normal}
+#focusBox{background:white;border:1px solid #abc1ce;position:relative;margin:8px 0;overflow:hidden}
+#focusBox{height:240px;overflow:auto;overscroll-behavior:contain;cursor:grab}
+#detailPlane{position:relative}
+#detail{width:100%;height:100%;max-width:none;display:block}
+#target{position:absolute;transform:translate(-50%,-50%);width:23px;height:23px;border:2px solid #e05015;border-radius:50%;box-shadow:0 0 0 1px white;pointer-events:none}
+#detailTools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#detailTools strong{margin-right:auto}
+#focusBox:active{cursor:grabbing}
+#refs a{display:inline-block;padding:6px 10px;margin:3px;background:#e6f2f3;border-radius:7px;color:#075661;text-decoration:none}
+#refs{margin:8px 0}
+#plan{aspect-ratio:820/780}
+#drawing{position:relative;display:grid;align-items:center;min-height:360px;grid-template-columns:minmax(0,1fr);padding:0 49px;margin:10px 0;background:#eff5f8;border-radius:9px}
+#drawing .map-scroll{margin:0;min-width:0}
+#drawing #map{min-width:0}
+#pins,#pins svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#pins .pin{pointer-events:auto;border-radius:8px;width:39px;height:28px;font-size:11px;overflow:hidden;overflow-wrap:anywhere;white-space:normal;background:#425f72}
+#pins .pin.s1{background:#286fa8}#pins .pin.s2{background:#22825a}#pins .pin.s3{background:#bc3e42}#pins .pin.s4{background:#856111}
+#pins .pin.active{outline:2px solid #ee670c}
+#pins.hidePins{display:none}
+#pins .trace{color:#335e77;opacity:.75}
+#pins .trace.active{color:#ed5900;opacity:1}
+#pins:has(.pin:hover) .trace:not(.active){opacity:.32}
+#pins .trace:has(.pin:hover){opacity:1;color:#ed5900}
+.report .map{max-width:calc(100% - 88px);overflow:visible}
+.report .map .pin{border-radius:5px;width:36px;left:var(--edge);top:var(--y)}
+.report .map .pointer{position:absolute;top:var(--y);left:var(--x);width:var(--length);height:1px;background:#135471}
+.report .pointer:before{content:"";position:absolute;width:5px;height:5px;border:1px solid #135471;border-radius:50%;top:-3px;left:var(--dot)}
+</style></head><body>
+<header><h1>B3F｜機電穿樑套管查驗</h1><nav><a href="index.html">首頁</a><a href="施工抽查/inspection.html">施工抽查</a></nav></header>
+<main id="app">
+<section id="ebDrive" style="padding:14px;background:#e6f6f4;border-radius:12px;margin-bottom:12px">
+  <div class="row between"><strong>B3F 套管 團隊同步</strong><span role="status" id="ebState">本機模式</span></div>
+  <form id="ebLogin" style="margin-top:8px">
+    <label>團隊 Apps Script 網址<input type="url" required placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <label>個人通行碼<input required type="password" autocomplete="off"></label>
+    <button class="primary">快速連線</button>
+  </form>
+  <div id="ebActions" hidden>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" id="ebAuto">啟用自動同步</button><button id="ebNow">立即同步</button>
+      <button id="ebOut">中斷並忘記通行碼</button>
+    </div>
+    <small>同步會將本機查驗紀錄及照片分享給團隊，並下載團隊紀錄。離開前請等候「已同步」。登出後本機資料仍保留，刪除只影響本機。</small>
+  </div>
+</section>
+<div class="row between"><div><h2>信友堂工程　B3F</h2><p class="muted">選擇圖面 → 校核預填標準 → 填寫實際情形及照片 → A4 報表</p></div><div class="actions"><span id="saveStatus" class="muted">載入中…</span><button id="export">匯出備份</button><button id="import">匯入備份</button><input hidden id="importFile" type="file" accept=".json,application/json"></div></div>
+<section class="panel inspector-setting" aria-label="查驗人員預設設定"><div class="row between"><div><h3>查驗人員設定</h3><p class="muted">儲存後，新建立的查驗紀錄會自動帶入；已儲存的舊紀錄不會變更。</p></div><div class="actions"><input id="defaultInspector" type="text" maxlength="80" placeholder="輸入預設查驗人員姓名" aria-label="預設查驗人員"><button id="saveInspector" class="primary">儲存預設姓名</button><button id="clearInspector">清除</button></div></div></section>
+<p class="notice">圖釘代表查驗位置，不代表開孔數。電氣、雨水只標示管線或設備待核點。選點後可查看放大圖及原圖標註，設計變更以核定圖為準。</p>
+<div id="tabs" class="tabs"></div>
+<div class="layout">
+<section class="panel">
+<div class="row between"><h3 id="mapTitle"></h3><div class="actions"><button id="focusPin">定位放大</button><button id="togglePins">隱藏指引線</button><button id="zoomOut" aria-label="縮小">−</button><button id="zoomIn" aria-label="放大">＋</button><button id="mapEdit">編輯圖釘</button></div></div>
+<div id="refs"></div><p class="muted" id="description"></p><div id="drawing"><div class="map-scroll"><div id="map" class="map"><img id="plan" alt="原始施工圖說"></div></div><div id="pins"></div></div>
+<div id="detailTools"><strong id="detailTitle" aria-live="polite">局部詳圖</strong><button id="detailBack">回到圖釘</button><button id="detailLess" aria-label="縮小詳圖">−</button><output id="detailScale"></output><button id="detailMore" aria-label="放大詳圖">＋</button></div>
+<div id="focusBox"><div id="detailPlane"><img id="detail" draggable="false" alt="選取位置原圖放大"><i id="target"></i></div></div><div class="legend"><span><i class="dot s0"></i>標準待校核</span><span><i class="dot s1"></i>標準已校核、未查驗</span><span><i class="dot s2"></i>最近查驗皆已判合格／不適用</span><span><i class="dot s3"></i>最近查驗有缺失</span><span><i class="dot s4"></i>最近查驗未判完</span></div>
+<input class="search" id="search" placeholder="搜尋圖釘、管徑、管頂、穿牆"><div id="pointList" class="pointlist"></div>
+</section>
+<section class="panel">
+<div class="row between"><div><h3 id="pointTitle"></h3><p class="muted" id="source"></p></div><div class="actions"><button id="prevPoint">上一處</button><button id="nextPoint">下一處</button></div></div>
+<div class="notice" id="pointNote"></div>
+<div id="editor"></div>
+<div id="record"></div>
+<div class="history"><div class="row between"><h3>本區歷史查驗</h3><button id="newRecord">＋ 新增查驗／複查</button></div><div id="history"></div></div>
+</section>
+</div>
+<section class="panel" style="margin-top:13px"><div class="row between"><div><h3>當日查驗報表</h3><p class="muted">合併六個系統已儲存的查驗紀錄與照片。</p></div><div class="actions"><input type="date" id="reportDate"><button id="dateReport" class="primary">預覽當日報表</button></div></div></section>
+<section id="allRecordsSection" class="panel all-records" style="margin-top:13px">
+  <div class="row between"><div><h3>全部查驗紀錄</h3><p class="muted">各圖面已儲存的查驗項目。可展開明細，直接開啟更新、查看報表或刪除。</p></div><span class="badge" id="recordCount">共 0 筆</span></div>
+  <div class="record-filters">
+    <label>查驗日期<input id="filterDate" type="date"></label>
+    <label>工程類別<select id="filterGroup"><option value="">全部類別</option></select></label>
+    <label>判定狀態<select id="filterStatus"><option value="">全部狀態</option><option value="缺失">有缺失</option><option value="待判定">待判定</option><option value="合格">已判定合格</option><option value="不適用">全部不適用</option></select></label>
+    <label class="filter-text">搜尋查驗紀錄<input id="filterSearch" type="search" placeholder="樑號、位置、查驗人員、項目或內容"></label>
+    <button id="clearFilters">清除篩選</button><button id="filteredReport" class="primary">預覽篩選報表</button>
+  </div>
+  <div class="all-records-list" id="allRecords"></div>
+</section>
+</main>
+<section id="preview" hidden><div class="preview-actions"><button id="back">返回查驗</button><button id="print" class="primary">列印／另存 PDF</button></div><div id="report" class="report"></div></section>
+<script src="b3f/points.js?v=vector"></script>
+<script>
+'use strict';
+
+const $=id=>document.getElementById(id), clone=v=>JSON.parse(JSON.stringify(v));
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dateToday=()=>{let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const roc=d=>d?String(+d.slice(0,4)-1911)+d.slice(4).replaceAll('-','/'):'—';
+const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
+const outcomes=['待判定','合格','缺失','不適用']; const groupKeys=Object.keys(SOURCE);
+function initData(){return {module:"sleeves",version:4,standards:{},points:{},records:[],settings:{defaultInspector:''}}}
+let data=initData(),group='fire',selected='F01',draft=null,ed=null,dirty=false,editingMap=false,moving=false,zoom=1,db=null,locked=false,queue=Promise.resolve();
+function points(g=group){return data.points[g]||SOURCE[g].points.map(({id,name,x,y})=>({id,name,x,y}))}
+function original(id=selected,g=group){return SOURCE[g].points.find(p=>p.id===id)}
+function point(id=selected,g=group){return points(g).find(p=>p.id===id)}
+const key=(g=group,id=selected)=>g+'|'+id;
+function defaultStd(g=group,id=selected){
+ const p=original(id,g);
+ return {source:p?.source||'請填寫圖說依據',note:p?.note||'',confirmed:false,rows:clone(p?.rows||[{label:'查驗項目',standard:'',needsReview:true}])};
+}
+function standard(g=group,id=selected){return data.standards[key(g,id)]||defaultStd(g,id)}
+function fresh(){const s=standard(),p=point();return {id:uid(),group,pointId:selected,pointName:p?.name||'',x:p?.x??null,y:p?.y??null,date:dateToday(),inspector:data.settings?.defaultInspector||'',location:p?.name||'',notes:'',source:s.source,standardNote:s.note,confirmed:s.confirmed,rows:s.rows.map(r=>({...clone(r),actual:'',result:'待判定'})),photos:[]}}
+function latest(g,id){return data.records.filter(r=>r.group===g&&r.pointId===id).sort((a,b)=>b.savedAt.localeCompare(a.savedAt))[0]}
+function status(g,id){const r=latest(g,id);if(r){if(r.rows.some(x=>x.result==='缺失'))return 3;if(r.rows.length&&r.rows.every(x=>x.result==='合格'||x.result==='不適用')&&r.rows.some(x=>x.result==='合格'))return 2;return 4}return standard(g,id).confirmed?1:0}
+function savedMessage(s,bad=false){$('saveStatus').textContent=s;$('saveStatus').classList.toggle('error',bad)}
+function openDB(){return new Promise((resolve,reject)=>{let q=indexedDB.open('MEP_B3F_field_v4',1);q.onupgradeneeded=()=>q.result.createObjectStore('state');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}
+function readDB(){return new Promise((resolve,reject)=>{const q=db.transaction('state').objectStore('state').get('data');q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error)})}
+function writeDB(s){return new Promise((resolve,reject)=>{const tx=db.transaction('state','readwrite');tx.objectStore('state').put(s,'data');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}
+function save(){if(!db||locked){savedMessage('本機儲存未啟用，請立即匯出備份',true);return Promise.resolve(false)}const s=clone(data);savedMessage('儲存中…');queue=queue.catch(()=>{}).then(()=>writeDB(s)).then(()=>{savedMessage('已儲存於本機');return true}).catch(()=>{savedMessage('儲存失敗，請匯出備份',true);return false});return queue}
+function canLeave(){return (!dirty&&!ed)||confirm('尚有未儲存內容，確定放棄本次修改？')}
+window.addEventListener('beforeunload',e=>{if(dirty||ed){e.preventDefault();e.returnValue=''}});
+function select(g,id){if(g===group&&id===selected)return;if(!canLeave())return;group=g;selected=id;dirty=false;ed=null;draft=fresh();moving=false;render()}
+function shortID(id){return id.startsWith('B')?id.slice(1):id}
+function reportPointer(r){
+ const left=r.x<50;
+ return '<i class="pointer" style="--y:'+r.y+'%;--x:'+(left?0:r.x)+'%;--length:'+(left?r.x:100-r.x)+'%;--dot:'+(left?'100%':'0')+'"></i>'+
+   '<button class="pin s1" style="--y:'+r.y+'%;--edge:'+(left?'-19px':'calc(100% + 19px)')+'">'+esc(r.pointId)+'</button>';
+}
+function focusDetail(id){
+ select(group,id);
+ // 取消切換時保留正在編輯的內容與目前視角。
+ if(selected!==id || point()?.x==null)return;
+ showDetail();
+ const box=$('focusBox');
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(!reduced)$('target').animate([
+   {boxShadow:'0 0 0 1px white, 0 0 0 3px #ed5900'},
+   {boxShadow:'0 0 0 1px white, 0 0 0 18px transparent'}
+ ],{duration:550,iterations:2});
+ if(!editingMap && ($('detailTools').getBoundingClientRect().top<60 ||
+     box.getBoundingClientRect().bottom>innerHeight)){
+   box.scrollIntoView({block:'center',behavior:reduced?'instant':'smooth'});
+ }
+}
+let detailZoom=10;
+function showDetail(){
+ const pos=point(), box=$('focusBox'), img=$('detail');
+ box.hidden=pos?.x==null;
+ $('detailTools').style.display=box.hidden?'none':'flex';
+ if(box.hidden)return;
+ $('detailTitle').textContent='局部詳圖 · '+pos.id;
+ img.alt=pos.name+' 局部詳圖';
+ if(img.getAttribute('src')!==SOURCE[group].image)img.src=SOURCE[group].image;
+ const w=820*detailZoom,h=780*detailZoom;
+ $('detailPlane').style.cssText='width:'+w+'px;height:'+h+'px';
+ $('target').style.cssText='left:'+pos.x+'%;top:'+pos.y+'%';
+ $('detailScale').value=detailZoom+'×';
+ box.scrollLeft=w*pos.x/100-box.clientWidth/2;
+ box.scrollTop=h*pos.y/100-box.clientHeight/2;
+}
+$('detailMore').onclick=()=>{detailZoom=Math.min(24,detailZoom+2);showDetail()};
+$('detailLess').onclick=()=>{detailZoom=Math.max(4,detailZoom-2);showDetail()};
+$('detailBack').onclick=showDetail;
+$('focusBox').onpointerdown=e=>{
+ if(e.pointerType!=='mouse'||e.button!==0)return;
+ const box=e.currentTarget;
+ box.setPointerCapture(e.pointerId);
+ const x=e.clientX+box.scrollLeft,y=e.clientY+box.scrollTop;
+ box.onpointermove=ev=>{box.scrollLeft=x-ev.clientX;box.scrollTop=y-ev.clientY};
+ box.onlostpointercapture=()=>box.onpointermove=null;
+};
+function render(){
+ $('tabs').innerHTML=groupKeys.map(g=>{const ps=points(g).filter(p=>p.x!==null),n=ps.filter(p=>latest(g,p.id)).length;return '<button class="tab '+(g===group?'active':'')+'" data-group="'+g+'"><strong>'+SOURCE[g].title+'</strong><span>已建立紀錄 '+n+' / '+ps.length+'</span><div class="bar"><i style="width:'+(ps.length?n/ps.length*100:0)+'%"></i></div></button>'}).join('');
+ $('mapTitle').textContent=SOURCE[group].title+'｜原始圖說';
+ const sheets=['','','','動力幹線','插座','照明','電話資訊','監控','給水','雨汙排水','消防','消防廣播與避難','撒水','空調','消防機房','穿樑套管'];
+ $('refs').innerHTML='向量對照圖 ↗ '+SOURCE[group].refs.map(n=>'<a href="b3f/p'+n+'.svg" target="_blank" rel="noopener">P'+n+' '+sheets[n]+'</a>').join('');
+ showDetail();
+ $('description').textContent=editingMap?(moving?'點選圖面移動目前圖釘':'點空白圖面新增圖釘，或點既有圖釘選取。'):SOURCE[group].description;
+ $('mapEdit').classList.toggle('active',editingMap);$('mapEdit').textContent=editingMap?'完成編輯':'編輯圖釘';
+ $('map').classList.toggle('editing',editingMap);$('map').style.width=zoom*100+'%';
+ if($('plan').getAttribute('src')!==SOURCE[group].image)$('plan').src=SOURCE[group].image;
+ renderPins();renderPanel();renderHistory();renderAllRecords();
+}
+// 圖面座標只作為線端，編號使用視窗兩側的獨立留白。
+function drawLeaders(matched){
+ const frame=$('drawing').getBoundingClientRect(), plan=$('plan').getBoundingClientRect();
+ const view=$('map').parentElement, clip=view.getBoundingClientRect();
+ if(!frame.width || !plan.height)return;
+ const visible=matched.filter(p=>p.x!=null).map(p=>({
+   p,x:plan.left-frame.left+plan.width*p.x/100,y:plan.top-frame.top+plan.height*p.y/100
+ })).filter(t=>t.x>=clip.left-frame.left && t.x<=clip.left-frame.left+view.clientWidth+1 &&
+   t.y>=clip.top-frame.top && t.y<=clip.top-frame.top+view.clientHeight+1);
+ visible.sort((a,b)=>a.x-b.x);
+ const capacity=Math.floor(frame.height/34);
+ const split=Math.max(visible.length-capacity,Math.min(capacity,visible.filter(t=>t.x<frame.width/2).length));
+ const labels=[];
+ for(const [side,items] of [visible.slice(0,split),visible.slice(split)].entries()){
+   const sx=side?frame.width-24:24;
+   items.sort((a,b)=>a.y-b.y || Math.abs(b.x-sx)-Math.abs(a.x-sx));
+   const gap=Math.min(34,(frame.height-38)/Math.max(1,items.length-1));
+   let last=19-gap;
+   items.forEach(({p,x,y},i)=>{
+     const sy=Math.min(frame.height-19-(items.length-1-i)*gap,Math.max(last+gap,y));
+     last=sy;
+     labels.push({p,x,y,sx,sy});
+   });
+ }
+ // 交換交錯的線段端點，圖釘座標保持不變。
+ const cross=(a,x,y)=>(a.x-a.sx)*(y-a.sy)-(a.y-a.sy)*(x-a.sx);
+ for(let round=0;round<labels.length;round++){
+   let changed=false;
+   for(const [i,a] of labels.entries())for(const b of labels.slice(i+1)){
+     if(a.sx!==b.sx)continue;
+     if(cross(a,b.x,b.y)*cross(a,b.sx,b.sy)<0 && cross(b,a.x,a.y)*cross(b,a.sx,a.sy)<0){
+       [a.sy,b.sy]=[b.sy,a.sy];changed=true;
+     }
+   }
+   if(!changed)break;
+ }
+ $('pins').innerHTML=labels.sort((a,b)=>Number(a.p.id===selected)-Number(b.p.id===selected)).map(({p,x,y,sx,sy})=>{
+   const active=p.id===selected;
+   return '<div class="trace'+(active?' active':'')+'"><svg aria-hidden="true">'+
+     '<line x1="'+sx+'" y1="'+sy+'" x2="'+x+'" y2="'+y+'" stroke="currentColor" stroke-width="'+(active?2:1)+'"/>'+
+     '<circle cx="'+x+'" cy="'+y+'" r="'+(active?4:2.2)+'" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>'+
+     '<button class="pin s'+status(group,p.id)+(active?' active':'')+'" data-id="'+esc(p.id)+'" title="'+esc(p.name)+'" style="'+(p.id.length>4?'font-size:9px;':'')+'--x:'+sx+'px;--y:'+sy+'px">'+esc(shortID(p.id))+'</button></div>';
+ }).join('');
+}
+$('pins').onclick=e=>{const b=e.target.closest('[data-id]');if(b)focusDetail(b.dataset.id)};
+let scrollFrame;
+$('map').parentElement.addEventListener('scroll',()=>{
+ cancelAnimationFrame(scrollFrame);
+ scrollFrame=requestAnimationFrame(renderPins);
+});
+new ResizeObserver(()=>renderPins()).observe($('drawing'));
+function renderPins(){
+ const q=$('search').value.trim().toLowerCase();
+ const matched=points().filter(p=>!q||(p.id+' '+p.name+' '+standard(group,p.id).rows.map(r=>r.label+' '+r.standard).join(' ')).toLowerCase().includes(q));
+ drawLeaders(matched);
+ $('pointList').innerHTML=matched.map(p=>'<button data-id="'+esc(p.id)+'" title="'+esc(p.name)+'" class="'+(p.id===selected?'active':'')+'"><i class="dot s'+status(group,p.id)+'"></i>'+esc(p.name.startsWith(p.id)?p.name:p.id+' '+p.name)+(p.x===null?' 待補':'')+'</button>').join('');
+}
+function renderPanel(){
+ const p=point();if(!p){$('pointTitle').textContent='尚無圖釘';$('source').textContent='';$('pointNote').textContent='請新增查驗位置';$('editor').innerHTML='';$('record').innerHTML='';return}
+ const s=standard(),r=draft;
+ $('pointTitle').textContent=p.name;$('source').textContent=s.source;
+ $('pointNote').textContent=(s.note?s.note+'　':'')+'圖釘為對圖索引。管線、穿牆與樑下位置不可當成穿樑孔。施工前須依核定圖及結構補強詳圖校核。';
+ $('editor').innerHTML='<div class="row between"><span class="badge '+(s.confirmed?'':'warn')+'">'+(s.confirmed?'標準已人工校核':'標準預填・待人工校核')+'</span><div class="actions">'+(editingMap?'<button id="renamePoint">改名</button><button id="movePoint">移動</button><button id="deletePoint">刪除</button>':'')+'<button id="editStd" '+(ed?'disabled':'')+'>校核／編輯標準</button></div></div>';
+ if(ed){$('editor').innerHTML+='<div class="notice">依核定圖說逐項確認。標記待核對的項目在確認前不能判為合格。修改標準不會改動既有歷史紀錄。</div><div class="fields"><label class="full">標準依據<input id="stdSource" value="'+esc(ed.source)+'"></label><label class="full">備註<textarea id="stdNote" rows="2">'+esc(ed.note)+'</textarea></label></div><div class="table-wrap"><table class="checks"><thead><tr><th>查驗項目</th><th colspan="2">設計標準／原圖數據</th><th>移除</th></tr></thead><tbody>'+ed.rows.map((x,i)=>'<tr><td><input data-label="'+i+'" value="'+esc(x.label)+'" style="width:100%"></td><td colspan="2"><textarea data-standard="'+i+'">'+esc(x.standard)+'</textarea><label class="stdedit"><input type="checkbox" data-review="'+i+'" '+(x.needsReview?'checked':'')+'>此項仍待核對</label></td><td><button data-remove="'+i+'">×</button></td></tr>').join('')+'</tbody></table></div><div class="actions"><button id="addStd">新增查驗項目</button><label class="stdedit"><input id="confirmStd" type="checkbox" '+(ed.confirmed?'checked':'')+'>已依核定圖說校核本區標準</label><button id="saveStd" class="primary">儲存標準</button><button id="cancelStd">取消</button></div>';$('record').innerHTML='';return}
+ if(!r){$('record').innerHTML='';return}
+ const exists=data.records.some(x=>x.id===r.id);
+ $('record').innerHTML='<div class="row between" style="margin-top:8px"><strong>'+(exists?'編輯已存查驗紀錄':'現場查驗紀錄')+'</strong><span class="muted">'+(r.confirmed?'本次標準已校核':'本次標準尚未校核')+'</span></div><div class="fields"><label>查驗日期<input type="date" data-meta="date" value="'+esc(r.date)+'"></label><div class="inspector-field"><label>查驗人員<input data-meta="inspector" placeholder="姓名" value="'+esc(r.inspector)+'"></label><button id="setInspectorFromRecord" title="以本次姓名作為後續新紀錄預設值">設為預設</button></div><label class="full">實際查驗位置／構件<input data-meta="location" placeholder="填寫軸線、樑號、牆位或設備位置" value="'+esc(r.location)+'"></label></div><div class="table-wrap"><table class="checks"><thead><tr><th>查驗項目</th><th>設計標準</th><th>實際情形</th><th>判定</th></tr></thead><tbody>'+r.rows.map((x,i)=>'<tr><td>'+esc(x.label)+'</td><td class="std">'+esc(x.standard||'未設定')+(x.needsReview?'<br><span class="badge warn">待核對</span>':'')+'</td><td><textarea rows="2" data-actual="'+i+'" placeholder="現場填寫">'+esc(x.actual)+'</textarea></td><td><select class="result" data-result="'+i+'">'+outcomes.map(v=>'<option '+(x.result===v?'selected':'')+'>'+v+'</option>').join('')+'</select></td></tr>').join('')+'</tbody></table></div><label class="label">其他實際情形／缺失說明<textarea data-meta="notes" rows="3" placeholder="新增實際情形">'+esc(r.notes)+'</textarea></label><div class="row between" style="margin-top:10px"><h3>現場照片</h3><div class="actions"><button id="cameraBtn">📷 拍照</button><button id="photoBtn">上傳照片</button><input hidden type="file" id="camera" accept="image/*" capture="environment"><input hidden type="file" id="photoFile" accept="image/*" multiple></div></div><div class="photos">'+r.photos.map((ph,i)=>'<div class="photo"><img src="'+esc(ph.data)+'" alt="現場照片 '+(i+1)+'"><input data-caption="'+i+'" value="'+esc(ph.caption)+'" placeholder="照片說明"><button data-remove-photo="'+i+'" class="small">移除</button></div>').join('')+'</div><div class="actions sticky"><button id="saveRecord" class="primary">'+(exists?'更新本次查驗':'儲存本次查驗')+'</button><button id="oneReport">預覽／A4 PDF</button><button id="returnAllRecords">全部查驗紀錄</button></div>';
+}
+function renderHistory(){
+ const rs=data.records.filter(r=>r.group===group&&r.pointId===selected).sort((a,b)=>b.savedAt.localeCompare(a.savedAt));
+ $('history').innerHTML=rs.length?rs.map(r=>'<div class="history-row row between"><div><strong>'+roc(r.date)+'</strong>　'+esc(r.location||r.pointName)+'<div class="muted">'+esc(r.inspector)+'｜'+r.photos.length+' 張照片｜'+r.rows.filter(x=>x.result==='缺失').length+' 項缺失</div></div><div class="actions"><button data-open="'+esc(r.id)+'">開啟／編輯</button><button data-pdf="'+esc(r.id)+'">報表</button><button data-del="'+esc(r.id)+'">刪除</button></div></div>').join(''):'<p class="muted">尚無紀錄。</p>';
+}
+
+function syncInspectorSetting(){ $('defaultInspector').value=data.settings?.defaultInspector||'' }
+async function setDefaultInspector(name){
+ const value=String(name??'').trim().slice(0,80),previous=data.settings?.defaultInspector||'';
+ data.settings={...(data.settings||{}),defaultInspector:value};syncInspectorSetting();
+ // Only seed a new unsaved form; never rewrite a historical record or an explicitly entered person.
+ if(draft&&!data.records.some(r=>r.id===draft.id)&&(!draft.inspector.trim()||draft.inspector===previous)){draft.inspector=value;renderPanel()}
+ const ok=await save();if(ok)savedMessage(value?'預設姓名已儲存':'預設姓名已清除');
+ return ok;
+}
+$('saveInspector').onclick=()=>setDefaultInspector($('defaultInspector').value);
+$('defaultInspector').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();setDefaultInspector(e.currentTarget.value)}};
+$('clearInspector').onclick=()=>setDefaultInspector('');
+function recordState(r){
+ if(r.rows.some(x=>x.result==='缺失'))return {label:'有缺失',value:'缺失',cls:'bad'};
+ if(!r.rows.length||r.rows.some(x=>x.result==='待判定'))return {label:'待判定',value:'待判定',cls:'wait'};
+ if(r.rows.every(x=>x.result==='不適用'))return {label:'全部不適用',value:'不適用',cls:'na'};
+ if(r.rows.every(x=>x.result==='合格'||x.result==='不適用'))return {label:'已判定合格',value:'合格',cls:'good'};
+ return {label:'待判定',value:'待判定',cls:'wait'};
+}
+function getFilteredRecords(){
+ const date=$('filterDate').value,g=$('filterGroup').value,st=$('filterStatus').value,q=$('filterSearch').value.trim().toLowerCase();
+ return data.records.filter(r=>(!date||r.date===date)&&(!g||r.group===g)&&(!st||recordState(r).value===st)&&(!q||[r.pointId,r.pointName,r.location,r.inspector,r.notes,SOURCE[r.group].title,roc(r.date),...r.rows.flatMap(x=>[x.label,x.standard,x.actual,x.result])].join(' ').toLowerCase().includes(q)))
+  .sort((a,b)=>b.date.localeCompare(a.date)||b.savedAt.localeCompare(a.savedAt));
+}
+function renderAllRecords(){
+ const el=$('allRecords'),expanded=new Set([...el.querySelectorAll('details[open]')].map(x=>x.dataset.recordDetails));
+ const rs=getFilteredRecords();
+ $('recordCount').textContent='顯示 '+rs.length+' / 共 '+data.records.length+' 筆';
+ $('filteredReport').disabled=!rs.length;
+ el.innerHTML=rs.length?rs.map(r=>{
+  const st=recordState(r),filled=r.rows.filter(x=>x.actual.trim()).length,defects=r.rows.filter(x=>x.result==='缺失').length;
+  return '<article class="record-item" data-record="'+esc(r.id)+'"><div class="record-item-head"><div><div class="row" style="gap:6px"><span class="badge">'+esc(SOURCE[r.group].title)+'</span><span class="record-state '+st.cls+'">'+st.label+'</span></div><h4>'+esc(r.location||r.pointName)+' <span class="muted">｜'+esc(r.pointName)+'</span></h4><div class="record-item-meta"><strong>'+roc(r.date)+'</strong><span>查驗人員：'+esc(r.inspector)+'</span><span>實測 '+filled+'/'+r.rows.length+' 項</span><span>'+defects+' 項缺失</span><span>'+r.photos.length+' 張照片</span></div></div><div class="record-item-actions"><button class="primary" data-open="'+esc(r.id)+'">開啟／更新</button><button data-pdf="'+esc(r.id)+'">報表</button><button class="delete-record" data-del="'+esc(r.id)+'">刪除</button></div></div><details data-record-details="'+esc(r.id)+'" '+(expanded.has(r.id)?'open':'')+'><summary>查看查驗項目（'+r.rows.length+' 項）</summary><div class="detail-scroll"><table class="record-detail-table"><thead><tr><th>查驗項目</th><th>設計標準</th><th>實際情形</th><th>判定</th></tr></thead><tbody>'+r.rows.map(x=>'<tr><td>'+esc(x.label)+'</td><td>'+esc(x.standard||'未設定')+(x.needsReview?'（待核）':'')+'</td><td>'+esc(x.actual||'—')+'</td><td>'+esc(x.result)+'</td></tr>').join('')+'</tbody></table></div>'+(r.notes?'<p class="muted" style="white-space:pre-wrap">備註：'+esc(r.notes)+'</p>':'')+'</details></article>';
+ }).join(''):'<div class="record-empty">'+(data.records.length?'沒有符合篩選條件的紀錄。':'尚無已儲存的查驗紀錄。完成第一筆查驗後會顯示在這裡。')+'</div>';
+}
+function openSavedRecord(r){
+ if(!canLeave())return false;
+ // Record IDs and the original saved standard snapshot remain unchanged.
+ if(!point(r.pointId,r.group)){alert('此紀錄對應的圖釘已不存在，仍可由報表及備份保留原始紀錄。');return false}
+ group=r.group;selected=r.pointId;ed=null;dirty=false;moving=false;editingMap=false;draft=clone(r);$('search').value='';render();$('pointTitle').scrollIntoView({behavior:'smooth',block:'start'});return true;
+}
+async function deleteSavedRecord(r){
+ if(!confirm('確定刪除 '+roc(r.date)+'「'+(r.location||r.pointName)+'」的查驗及照片？'))return;
+ if(draft?.id===r.id&&(dirty||ed)&&!canLeave())return;
+ data.hiddenVersions=[...(data.hiddenVersions||[]),[r.id,r.savedAt]];data.records=data.records.filter(x=>x.id!==r.id);if(draft?.id===r.id){ed=null;dirty=false;draft=fresh()}await save();render();
+}
+function handleRecordAction(e){
+ const b=e.target.closest('button');if(!b)return;
+ const {open,pdf,del}=b.dataset,id=open||pdf||del,r=data.records.find(x=>x.id===id);if(!r)return;
+ if(open)openSavedRecord(r);else if(pdf)report([r]);else if(del)deleteSavedRecord(r);
+}
+$('filterGroup').innerHTML='<option value="">全部類別</option>'+groupKeys.map(g=>'<option value="'+esc(g)+'">'+esc(SOURCE[g].title)+'</option>').join('');
+for(const id of ['filterDate','filterGroup','filterStatus'])$(id).onchange=renderAllRecords;
+$('filterSearch').oninput=renderAllRecords;
+$('clearFilters').onclick=()=>{for(const id of ['filterDate','filterGroup','filterStatus','filterSearch'])$(id).value='';renderAllRecords()};
+$('filteredReport').onclick=()=>{if(dirty&&!confirm('只列印已儲存的紀錄，繼續？'))return;report(getFilteredRecords())};
+$('allRecords').onclick=handleRecordAction;
+$('tabs').onclick=e=>{const b=e.target.closest('[data-group]');if(!b)return;const g=b.dataset.group;if(g!==group){zoom=1;$('search').value='';select(g,points(g)[0]?.id||'')}};
+$('search').oninput=renderPins;$('plan').onload=renderPins;window.addEventListener('resize',renderPins);
+$('pointList').onclick=e=>{const b=e.target.closest('[data-id]');if(b)focusDetail(b.dataset.id)};
+$('map').onclick=async e=>{const b=e.target.closest('[data-id]');if(b){focusDetail(b.dataset.id);return}if(!editingMap)return;const rect=$('plan').getBoundingClientRect(),x=(e.clientX-rect.left)/rect.width*100,y=(e.clientY-rect.top)/rect.height*100;if(x<0||x>100||y<0||y>100)return;if(!canLeave())return;const ps=clone(points());if(moving&&point()){const p=ps.find(p=>p.id===selected);p.x=x;p.y=y;moving=false}else{const name=prompt('新增查驗位置名稱');if(!name?.trim())return;const id='X'+uid().slice(0,7);ps.push({id,name:name.trim(),x,y});selected=id}data.points[group]=ps;ed=null;dirty=false;draft=fresh();await save();render()};
+$('mapEdit').onclick=()=>{editingMap=!editingMap;moving=false;render()};
+function mapZoom(next,focus){
+ const box=$('map').parentElement,map=$('map');
+ const x=focus?focus.x/100:(box.scrollLeft+box.clientWidth/2)/map.clientWidth;
+ const y=focus?focus.y/100:(box.scrollTop+box.clientHeight/2)/map.clientHeight;
+ zoom=Math.max(1,Math.min(24,next));
+ map.style.width=zoom*100+'%';
+ box.scrollLeft=map.clientWidth*x-box.clientWidth/2;
+ box.scrollTop=map.clientHeight*y-box.clientHeight/2;
+ renderPins();
+}
+$('focusPin').onclick=()=>mapZoom(Math.ceil(8200/$('map').parentElement.clientWidth),point());
+$('togglePins').onclick=()=>{$('togglePins').textContent=$('pins').classList.toggle('hidePins')?'顯示指引線':'隱藏指引線'};
+$('zoomIn').onclick=()=>mapZoom(zoom*1.5);
+$('zoomOut').onclick=()=>mapZoom(zoom/1.5);
+$('prevPoint').onclick=()=>{let ps=points(),i=ps.findIndex(p=>p.id===selected);if(i>0)select(group,ps[i-1].id)};
+$('nextPoint').onclick=()=>{let ps=points(),i=ps.findIndex(p=>p.id===selected);if(i<ps.length-1)select(group,ps[i+1].id)};
+$('editor').oninput=e=>{if(!ed)return;const d=e.target.dataset;if(e.target.id==='stdSource')ed.source=e.target.value;else if(e.target.id==='stdNote')ed.note=e.target.value;else if(d.label!==undefined){ed.rows[+d.label].label=e.target.value;ed.confirmed=false;$('confirmStd').checked=false}else if(d.standard!==undefined){ed.rows[+d.standard].standard=e.target.value;ed.confirmed=false;$('confirmStd').checked=false}};
+$('editor').onchange=e=>{if(!ed)return;const d=e.target.dataset;if(e.target.id==='confirmStd')ed.confirmed=e.target.checked;else if(d.review!==undefined)ed.rows[+d.review].needsReview=e.target.checked};
+$('editor').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.remove!==undefined){ed.rows.splice(+d.remove,1);ed.confirmed=false;renderPanel();return}
+ switch(b.id){
+ case 'editStd':if((!dirty&&!data.records.some(x=>x.id===draft?.id))||confirm('儲存修改後，會建立一張使用新標準的空白查驗表；既有歷史紀錄不變。確定繼續？')){ed=clone(standard());renderPanel()}break;
+ case 'addStd':ed.rows.push({label:'',standard:'',needsReview:true});ed.confirmed=false;renderPanel();break;
+ case 'cancelStd':ed=null;renderPanel();break;
+ case 'saveStd':if(!ed.source.trim()||!ed.rows.length||ed.rows.some(x=>!x.label.trim())){alert('請填標準依據及每一列查驗項目名稱');return}if(ed.confirmed&&!ed.rows.some(x=>x.standard.trim()&&!x.needsReview)){alert('至少須有一個已確認且有內容的標準');return}data.standards[key()]=clone(ed);ed=null;draft=fresh();dirty=false;await save();render();break;
+ case 'renamePoint':{const n=prompt('新區域名稱',point()?.name);if(n?.trim()){const ps=clone(points());ps.find(p=>p.id===selected).name=n.trim();data.points[group]=ps;await save();render()}}break;
+ case 'movePoint':moving=true;render();break;
+ case 'deletePoint':if(data.records.some(r=>r.group===group&&r.pointId===selected)){alert('已有歷史紀錄的區域不能刪除。');return}if(!canLeave()||!confirm('刪除此區圖釘及自訂標準？'))return;data.points[group]=points().filter(p=>p.id!==selected);delete data.standards[key()];selected=points()[0]?.id||'';draft=fresh();ed=null;dirty=false;await save();render();break;
+ }
+};
+$('record').oninput=e=>{const d=e.target.dataset;if(!draft)return;if(d.meta!==undefined){draft[d.meta]=e.target.value;dirty=true}else if(d.actual!==undefined){draft.rows[+d.actual].actual=e.target.value;dirty=true}else if(d.caption!==undefined){draft.photos[+d.caption].caption=e.target.value;dirty=true}};
+$('record').onchange=e=>{const d=e.target.dataset;if(d.result!==undefined){draft.rows[+d.result].result=e.target.value;dirty=true}if(e.target.id==='camera'||e.target.id==='photoFile')addPhotos([...e.target.files])};
+function imageOK(s){return typeof s==='string'&&/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=\r\n]+$/.test(s)}
+function readPhoto(f){return new Promise((resolve,reject)=>{const fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=()=>reject(fr.error);fr.readAsDataURL(f)})}
+async function addPhotos(files){const target=draft;for(let f of files){if(f.size>18*1024*1024){alert('照片超過18MB：'+f.name);continue}try{let src=await readPhoto(f);if(draft!==target)return;if(!imageOK(src)){alert('請使用 JPG、PNG、WebP 或 GIF');continue}target.photos.push({data:src,caption:''});dirty=true}catch(e){alert('讀取照片失敗')}}if(draft===target)renderPanel()}
+function validateRecord(r){if(!r.date||!r.inspector.trim()||!r.location.trim())return '請填日期、查驗人員及實際查驗位置。';if(!r.rows.some(x=>x.actual.trim())&&!r.notes.trim()&&!r.photos.length)return '至少填寫一項實際情形、備註或照片。';for(const x of r.rows){if(x.result==='合格'&&(!r.confirmed||x.needsReview||!x.standard.trim()||!x.actual.trim()||/待核|待確認|未確認|未(獨立|單獨|標示|提供|設定)/.test(x.standard)))return x.label+'：標準與實測值均須人工核對才能判合格。';if(['缺失','不適用'].includes(x.result)&&!x.actual.trim())return x.label+'：請於實際情形欄填寫缺失或不適用原因。'}return ''}
+async function storeRecord(){let err=validateRecord(draft);if(err){alert(err);return false}if(draft.savedAt) draft.previousVersions=[draft.savedAt,...(draft.previousVersions||[])].slice(0,40);
+draft.savedAt=new Date().toISOString();let i=data.records.findIndex(r=>r.id===draft.id);if(i>=0)data.records[i]=clone(draft);else data.records.push(clone(draft));dirty=false;const ok=await save();if(!ok)dirty=true;else window.ebUpload?.();render();return ok}
+$('record').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.removePhoto!==undefined){draft.photos.splice(+d.removePhoto,1);dirty=true;renderPanel();return}switch(b.id){case 'cameraBtn':$('camera').click();break;case 'photoBtn':$('photoFile').click();break;case 'saveRecord':await storeRecord();break;case 'setInspectorFromRecord':if(!draft.inspector.trim()){alert('請先填寫本人或欲設為預設的姓名');return}await setDefaultInspector(draft.inspector);break;case 'returnAllRecords':$('allRecordsSection').scrollIntoView({behavior:'smooth',block:'start'});break;case 'oneReport':if(await storeRecord())report([clone(draft)]);break}};
+$('newRecord').onclick=()=>{if(!point())return;if(canLeave()){ed=null;draft=fresh();dirty=false;renderPanel()}};
+$('history').onclick=handleRecordAction;
+function report(records){if(!records.length){alert('此日期無已儲存的查驗紀錄');return}
+ $('report').innerHTML='<h1>信友堂工程｜B3F 機電套管施工抽查紀錄</h1><p class="muted">報表日期 '+roc(dateToday())+'｜共 '+records.length+' 筆｜設計標準以各筆保存時的快照為準</p>'+records.map(r=>'<article class="report-record"><h2>'+esc(SOURCE[r.group].title)+'｜'+esc(r.pointName)+'</h2><table><tbody><tr><th>查驗日期</th><td>'+roc(r.date)+'</td><th>查驗人員</th><td>'+esc(r.inspector)+'</td></tr><tr><th>實際位置</th><td colspan="3">'+esc(r.location)+'</td></tr><tr><th>標準依據</th><td colspan="3">'+esc(r.source)+'</td></tr><tr><th>標準校核</th><td colspan="3">'+(r.confirmed?'已人工校核':'尚未人工校核')+'</td></tr></tbody></table>'+(r.x!==null?'<h3>查驗位置圖</h3><div class="map"><img src="'+SOURCE[r.group].image+'" alt="原圖">'+reportPointer(r)+'</div>':'<p>此區未有圖面位置，須依現場說明確認。</p>')+'<h3>設計標準與實際情形</h3><table><thead><tr><th style="width:23%">查驗項目</th><th style="width:37%">設計標準</th><th style="width:28%">實際情形</th><th style="width:12%">判定</th></tr></thead><tbody>'+r.rows.map(x=>'<tr><td>'+esc(x.label)+'</td><td>'+esc(x.standard||'未設定')+(x.needsReview?'（待核）':'')+'</td><td>'+esc(x.actual)+'</td><td>'+esc(x.result)+'</td></tr>').join('')+'</tbody></table><h3>其他實際情形</h3><p style="white-space:pre-wrap">'+esc(r.notes||'—')+'</p><h3>施工查驗照片（'+r.photos.length+' 張）</h3><div class="report-photos">'+r.photos.map((p,i)=>'<figure><img src="'+esc(p.data)+'" alt="照片"><figcaption>照片 '+(i+1)+'　'+esc(p.caption)+'</figcaption></figure>').join('')+'</div><p style="margin-top:16px">查驗人員：________________　覆核：________________</p></article>').join('');
+ $('report').querySelectorAll('.pin').forEach(b=>{b.disabled=true;b.style.opacity='1'});$('app').hidden=true;$('preview').hidden=false;window.scrollTo(0,0)}
+$('back').onclick=()=>{$('preview').hidden=true;$('app').hidden=false};$('print').onclick=()=>window.print();
+$('reportDate').value=dateToday();$('dateReport').onclick=()=>{if(dirty&&!confirm('只列印已儲存的紀錄，繼續？'))return;report(data.records.filter(r=>r.date===$('reportDate').value))};
+function download(o){let u=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}));let a=document.createElement('a');a.href=u;a.download='MEP_B3F_v4_'+dateToday()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+$('export').onclick=()=>{if((dirty||ed)&&!confirm('尚未儲存的修改不會寫入備份，繼續？'))return;download(data)};
+$('import').onclick=()=>$('importFile').click();
+const isStr=x=>typeof x==='string',coordinate=x=>x===null||(Number.isFinite(x)&&x>=0&&x<=100);
+function validBackup(s){if(!s||s.module!=="sleeves"||s.version!==4||!s.standards||!s.points||!Array.isArray(s.records))throw Error('非 B3F 套管 V4 備份格式');const row=x=>x&&isStr(x.label)&&isStr(x.standard)&&typeof x.needsReview==='boolean';for(const [k,ps] of Object.entries(s.points)){if(!groupKeys.includes(k)||!Array.isArray(ps)||!ps.every(p=>p&&isStr(p.id)&&isStr(p.name)&&coordinate(p.x)&&coordinate(p.y))||new Set(ps.map(p=>p.id)).size!==ps.length)throw Error('圖釘資料錯誤')};for(const [k,v] of Object.entries(s.standards)){if(!groupKeys.includes(k.split('|')[0])||!v||!isStr(v.source)||!isStr(v.note)||typeof v.confirmed!=='boolean'||!Array.isArray(v.rows)||!v.rows.every(row))throw Error('標準資料錯誤')};for(const r of s.records){if(!r||!groupKeys.includes(r.group)||!['id','pointId','pointName','date','inspector','location','notes','source','standardNote','savedAt'].every(k=>isStr(r[k]))||typeof r.confirmed!=='boolean'||!coordinate(r.x)||!coordinate(r.y)||!Array.isArray(r.rows)||!r.rows.every(x=>row(x)&&isStr(x.actual)&&outcomes.includes(x.result))||!Array.isArray(r.photos)||!r.photos.every(p=>p&&isStr(p.caption)&&imageOK(p.data)))throw Error('查驗紀錄錯誤')};if(new Set(s.records.map(r=>r.id)).size!==s.records.length)throw Error('紀錄編號重複');if(s.settings!==undefined&&(!s.settings||!isStr(s.settings.defaultInspector)))throw Error('查驗人員設定格式錯誤');s.settings={...(s.settings||{}),defaultInspector:(s.settings?.defaultInspector||'').trim().slice(0,80)};return s}
+$('importFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{const imported=validBackup(JSON.parse(await f.text()));if(confirm('將取代 V4 目前資料，請先備份。確定匯入？')){data=imported;locked=false;selected=points()[0]?.id||'';draft=fresh();ed=null;dirty=false;syncInspectorSetting();await save();render()}}catch(err){alert('匯入失敗：'+err.message)}finally{e.target.value=''}};
+async function init(){try{db=await openDB();const stored=await readDB();if(stored)data=validBackup(stored);savedMessage('本機資料已載入')}catch(e){locked=true;savedMessage('本機資料庫無法讀取，不覆寫原資料，請匯出或匯入有效備份',true)}selected=points()[0]?.id||'';draft=fresh();syncInspectorSetting();render()}
+const ebReady=init();
+</script><script src="drive.js?v=b3f1"></script><script src="eb-drive.js?v=b3f1"></script></body></html>
